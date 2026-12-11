@@ -1,0 +1,4 @@
+# STRONGHOLD S03 — ARCHITECTURE (0.21.0-dev.3)
+Base: 4d272e0089734d32f57349c5ce463a1874a1e604. Adds four crafted residential modules with 2.5 m edge alignment: wood wall, stone wall, door and open window. Existing standalone walls/gates remain unchanged. Doors persist their open state. Foundations and floors supporting residential walls are locked against move/removal; install floors and adjacent foundations before walls. No roofs, upper floors or structural damage system yet.
+Local verification: python3 tools/build.py --check; sha256sum -c SHA256SUMS; node tests/stronghold.cjs; node tests/stronghold-s02.cjs; node tests/stronghold-s03.cjs; node tests/g01-runtime.cjs.
+Manual: export S02 save; craft modules; place foundation/floor, walls on four edges, verify passage and close guard, reload, try unsupported/duplicate placement and support removal. Roll back to S02 with exported pre-update save. Browser/GPU not exercised in connector.

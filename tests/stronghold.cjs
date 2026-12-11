@@ -4,7 +4,7 @@ const lines=source.split('\n');
 const line=s=>{const v=lines.find(l=>l.startsWith(s));assert.ok(v,s);return v};
 const declaration=line('const BUILD_TYPES=');
 const inventory=line('const ITEMS=').split(';const SAVE=')[0]+';';
-const functions=['platformType','floorType','foundationType','sameTile','validHomestead','modular','footprint','homesteadBoxes','homesteadPlace'].map(n=>line('function '+n+'(')).join('\n');
+const functions=['houseType','houseSupport','housePlace','houseBoxes','houseParts','platformType','floorType','foundationType','sameTile','validHomestead','modular','footprint','homesteadBoxes','homesteadPlace'].map(n=>line('function '+n+'(')).join('\n');
 const fake='const height=()=>2,campReserved=()=>false,riverReserved=()=>false,collides=()=>false,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),CRYPT={x:200,z:200},SITES=[],player={x:12,z:12},entities=[];';
 const T=new Function(declaration+'\n'+inventory+'\n'+fake+'\n'+functions+'\nreturn {BUILD_TYPES,HOMESTEAD_TYPES,ITEMS,RECIPES,validHomestead,modular,footprint,homesteadBoxes,homesteadPlace,entities};')();
 assert.ok(T.BUILD_TYPES.includes('stoneWall')&&T.HOMESTEAD_TYPES.includes('stoneWall'));

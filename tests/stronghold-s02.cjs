@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../game/runtime.js'),'utf8'),lines=src.split('\n');
 const line=p=>{let s=lines.find(l=>l.startsWith(p));assert.ok(s,p);return s};
-const names=["platformType","floorType","foundationType","sameTile","platformBounds","platformBox","platformGround","validPlatformGraph","platformHasFloor","modular","footprint","homesteadPlace","validHomestead"];
+const names=["houseType","houseSupport","housePlace","platformType","floorType","foundationType","sameTile","platformBounds","platformBox","platformGround","validPlatformGraph","platformHasFloor","modular","footprint","homesteadPlace","validHomestead"];
 const fake="const height=()=>2,campReserved=()=>false,riverReserved=()=>false,collides=()=>false,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),CRYPT={x:200,z:200},SITES=[],player={x:12,z:12},entities=[],built=[],CS=32,chunks=new Map(),key=(a,b)=>a+','+b;";
 const T=new Function(line('const BUILD_TYPES=')+'\n'+fake+'\n'+names.map(n=>line('function '+n+'(')).join('\n')+'\nreturn {entities,built,chunks,'+names.join(',')+'};')();
 const a={type:'woodFoundation',x:0,z:0},b={type:'stoneFloor',x:0,z:0};
