@@ -1,0 +1,13 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../game/runtime.js'),'utf8'),lines=src.split('\n'),pick=n=>lines.find(l=>l.startsWith('function '+n+'('));
+const T=new Function(lines.find(l=>l.startsWith('const DEFENSE_HP='))+'\n'+['structureMax','structureHP','guardHP','validDefense'].map(pick).join('\n')+'\nreturn {structureMax,structureHP,guardHP,validDefense}')();
+const wall={id:'build-wall',type:'stoneWall'},tower={id:'build-tower',type:'watchTower'};
+assert.equal(T.structureHP(wall),220);assert.equal(T.structureHP(tower),300);assert.equal(T.guardHP({}),100);
+assert.ok(T.validDefense({built:[wall,tower],enemies:[]}));
+assert.ok(T.validDefense({built:[{...wall,hp:1},{...tower,hp:0}],enemies:[{id:'wolfraid0',hp:60}],raidDelay:0}));
+for(const bad of [{built:[{...wall,hp:0}]},{built:[{...tower,hp:301}]},{built:[{type:'farm',hp:1}]},{raidDelay:-1},{raidDelay:151},{enemies:[{id:'wolfraid99',hp:60}]},{enemies:[{id:'wolfraid0',hp:61}]}])assert.equal(T.validDefense({built:[],enemies:[],...bad}),false);
+let built=[{...wall,hp:12},{...tower,hp:12}],removed=[],alerts=[];
+const D=new Function('built','removed','alerts',lines.find(l=>l.startsWith('const DEFENSE_HP='))+'\n'+['structureMax','structureHP','defenseDamage'].map(pick).join('\n')+'\nconst ITEMS={stoneWall:{name:"Wall"}};const toast=s=>alerts.push(s);const removeBuiltEntity=b=>removed.push(b.id);return defenseDamage')(built,removed,alerts);
+assert.ok(D(built[0],12));assert.deepEqual(removed,['build-wall']);assert.equal(built.length,1);assert.ok(D(built[0],12));assert.equal(built[0].hp,0);assert.equal(built.length,1);
+assert.ok(src.includes('defenseTick(dt);updateEnemies(dt);'));assert.ok(src.includes('if(updateDefenseEnemy(e,f,dt))continue;'));assert.equal((src.match(/guards:hiredGuards\.map\(g=>\(\{\.\.\.g\}\)\),raidDelay/g)||[]).length,2);
+console.log('PASS S07 defense integrity, compatibility, breach and tower disable');
