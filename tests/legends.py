@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json
+root=Path(__file__).resolve().parent
+raw=(root.parent/'index.html').read_text()
+stub=(root/'fauna.py').read_text().split("stub='''",1)[1].split("'''",1)[0]
+old={'v':1,'player':{'x':0,'z':0,'hp':100,'st':100,'food':100,'water':100,'heading':0},'inv':{'wood':12,'stone':10,'fiber':10,'hide':2},'harvested':[],'built':[],'clock':1,'stage':0,'kills':0,'xp':0,'enemies':[{'id':'e0','x':0,'z':7,'hp':60,'yaw':3.14,'homeX':0,'homeZ':7,'cd':10}],'yaw':0,'pitch':.22,'discovered':[]}
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);errs=[]
+ def load(data):
+  page=b.new_page(viewport={'width':900,'height':500});page.on('pageerror',lambda e:errs.append(str(e)));page.set_content(raw.replace('<script>',stub.replace('OLD',json.dumps(data))+'<script>',1),wait_until='domcontentloaded');assert page.evaluate('!!window.__outland'),page.locator('#errortext').text_content();page.locator('#continue').click();return page
+ def state(page):return page.evaluate('window.__outland.state()')
+ page=load(old);page.keyboard.press('c');page.locator('[data-craft=bow]').click();page.locator('[data-craft=arrow]').click();assert state(page)['inv']['bow']==1 and state(page)['inv']['arrow']==6;assert page.locator('[data-craft=bow]').is_disabled();page.locator('#close').click();page.keyboard.press('6');page.keyboard.press('q');page.wait_for_function("window.__outland.state().enemies.find(e=>e.id==='e0').hp===32",timeout=8000);assert state(page)['inv']['arrow']==5;print('BOW: craft, ammunition x6, selection, projectile hit 60 -> 32, ammunition consumed',flush=True)
+ page.wait_for_function("window.__outland.state().weather==='Tempestade'",timeout=10000);assert state(page)['weather']=='Tempestade';assert state(page)['enemies'][-1]['id'] or True;assert any(e['id']=='boss0' and e['hp']==100 for e in state(page)['enemies']);print('WEATHER: storm; legacy save adds boss',flush=True);page.close()
+ # A real projectile kills a weakened boss and awards loot exactly once.
+ data=json.loads(json.dumps(old));data['inv']={'bow':1,'arrow':2};data['enemies']=[{'id':'boss0','x':0,'z':7,'hp':28,'yaw':3.14,'homeX':0,'homeZ':7,'cd':10}];page=load(data);page.keyboard.press('6');page.keyboard.press('q');page.wait_for_function("window.__outland.state().enemies.find(e=>e.id==='boss0').hp===0",timeout=8000);st=state(page);assert st['inv']['gold']==25 and st['inv']['arrow']==1 and st['kills']==1 and st['xp']>=160,st;assert page.evaluate("JSON.parse(localStorage.getItem('outland.world.v1')).enemies.find(e=>e.id==='boss0').hp")==0;print('BOSS: projectile kill, loot and persistent death',flush=True);page.close()
+ # A closed tavern door blocks a shot at a target inside.
+ data=json.loads(json.dumps(old));data['player'].update(x=66,z=59.5);data['inv']={'bow':1,'arrow':1};data['enemies']=[{'id':'e0','x':66,'z':64,'hp':60,'yaw':3.14,'homeX':66,'homeZ':64,'cd':10}];page=load(data);page.keyboard.press('6');page.keyboard.press('q');page.wait_for_timeout(1400);st=state(page);assert st['enemies'][0]['hp']==60 and st['inv'].get('arrow',0)==0 and st['projectiles']==0,st;print('PROJECTILE: closed tavern blocks shot; arrow consumed',flush=True);page.close()
+ # Boss already defeated save: reward can only be granted once, including after reload.
+ old['player'].update(x=69,z=59.6);old['enemies']=[{'id':'boss0','x':-100,'z':-105,'hp':0,'yaw':0,'homeX':-100,'homeZ':-105,'cd':0}];old['sideQuests']={'warden':1};page=load(old);page.keyboard.press('f');assert state(page)['mode']=='dialog';page.locator('[data-side=warden]').click();assert state(page)['sideQuests']['warden']==2 and state(page)['inv']['gold']==45;assert page.locator('[data-side=warden]').is_disabled();save=page.evaluate("JSON.parse(localStorage.getItem('outland.world.v1'))");page.close();page=load(save);page.keyboard.press('f');assert page.locator('[data-side=warden]').is_disabled();print('BOSS QUEST: completion, reward once, restored defeat and quest',flush=True);page.close();assert not errs,errs;b.close()

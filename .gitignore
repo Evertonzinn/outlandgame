@@ -1,0 +1,16 @@
+# Local environments and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Local editor/build/test artifacts
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+.vscode/
+.idea/
+playwright-report/
+test-results/
