@@ -1,0 +1,15 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../game/runtime.js'),'utf8');
+const lines=src.split('\n'),pick=n=>lines.find(l=>l.startsWith('function '+n+'('));
+const T=new Function("const GUARD_NAMES=['Erik','Astrid','Ragnar','Sigrid'];const animalKind=e=>e.id.startsWith('wolf')?'wolf':e.id.startsWith('boar')?'boar':e.id.startsWith('deer')?'deer':null;const banditCamp=e=>e.id.startsWith('bandit-');"+pick('validGuards')+'\n'+pick('guardThreat')+'\nreturn {validGuards,guardThreat}')();
+const t={id:'build-1',type:'watchTower'},g={id:0,tower:t.id,paused:false};
+assert.ok(T.validGuards({}));assert.ok(T.validGuards({built:[t],guards:[g]}));
+for(const guards of [[g,g],[g,{...g,id:1}],[{...g,id:4}],[{...g,tower:'missing'}],[{...g,paused:'false'}],null])assert.equal(T.validGuards({built:[t],guards}),false);
+assert.equal(T.validGuards({built:[{...t,type:'wall'}],guards:[g]}),false);
+for(const id of ['wolf0','boar0','bandit-a-0'])assert.ok(T.guardThreat({id,hp:10}));
+for(const id of ['deer0','boss0','crypt0','e0'])assert.ok(!T.guardThreat({id,hp:10}));
+assert.ok(!T.guardThreat({id:'wolf0',hp:0}));
+assert.equal((src.match(/guards:hiredGuards\.map/g)||[]).length,2);
+assert.ok(src.includes('hiredGuards.some(g=>g.tower===b.id)'));
+assert.ok(src.includes('updateHiredGuard(e,dt);continue;'));
+console.log('PASS S06 guard save validation, hostile selection and integration anchors');
