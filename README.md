@@ -81,3 +81,7 @@ Formato v1 mantido com novas estruturas e itens. Saves V0.17 e V0.18 são aceito
 
 ## Limitações
 Sem desmontagem, irrigação, solo fértil variável, crescimento offline, agricultura automatizada, administração de aldeia ou recrutamento. Não houve expansão de mapa nem modularização do código. Modelos procedurais, sem assets externos novos.
+
+## Stronghold S01 (development)
+
+Buildable stone walls; see [docs/stronghold-s01.md](docs/stronghold-s01.md). G01 remains the graphics baseline. Full STRONGHOLD is not complete.
