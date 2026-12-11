@@ -1,0 +1,1 @@
+Promise.all([initVisualTexture(2,'/* @base64:assets/surface-atlas.png */',false),initVisualTexture(3,'/* @base64:assets/foliage-atlas.png */',true)]).then(()=>{visualAssets.ready=true;for(const c of chunks.values())if(c.loaded)rebuild(c)}).catch(e=>console.warn('Materiais: fallback procedural',e));

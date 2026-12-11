@@ -17,7 +17,7 @@ def test(v,f):
  for t,x in [(0x8B31,v),(0x8B30,f)]:
   sh=create(t); st=S(x.encode());source(sh,1,C.byref(st),None);compile_(sh);ok=I();getsh(sh,0x8B81,C.byref(ok));buf=C.create_string_buffer(4096);logsh(sh,4096,None,buf);assert ok.value,buf.value;attach(pr,sh)
  link(pr);ok=I();getpr(pr,0x8B82,C.byref(ok));buf=C.create_string_buffer(4096);logpr(pr,4096,None,buf);return bool(ok.value),buf.value.decode()
-for path,prec in [('outland-v0160.html','highp'),('outland-v0160.html','mediump')]:
+for path,prec in [('OUTLAND-G01','highp'),('OUTLAND-G01','mediump')]:
  for name,v,f in shaders((Path(__file__).resolve().parent.parent/'index.html').read_text()):
   if prec:v=v.replace('${sharedPrecision}',prec);f=f.replace('${sharedPrecision}',prec)
   ok,log=test(v,f);print(path,prec,name,ok,log)
