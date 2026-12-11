@@ -1,0 +1,9 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../game/runtime.js'),'utf8'),lines=src.split('\n');
+const line=p=>{let s=lines.find(l=>l.startsWith(p));assert.ok(s,p);return s};
+const names=["platformType","floorType","foundationType","sameTile","platformBounds","platformBox","validPlatformGraph","platformHasFloor","modular","footprint","homesteadPlace","validHomestead"];
+const fake="const height=()=>2,campReserved=()=>false,riverReserved=()=>false,collides=()=>false,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),CRYPT={x:200,z:200},SITES=[],player={x:12,z:12},entities=[],built=[];";
+const T=new Function(line('const BUILD_TYPES=')+'\n'+fake+'\n'+names.map(n=>line('function '+n+'(')).join('\n')+'\nreturn {entities,built,'+names.join(',')+'};')();
+const a={type:'woodFoundation',x:0,z:0},b={type:'stoneFloor',x:0,z:0};
+assert.ok(T.validPlatformGraph([a,b]));assert.ok(!T.validPlatformGraph([b]));assert.ok(!T.validPlatformGraph([a,b,{...b,type:'woodFloor'}]));assert.ok(!T.validPlatformGraph([a,{...a,x:1.25}]));assert.ok(T.validPlatformGraph([a,{...a,x:2.5}]));assert.ok(!T.validPlatformGraph([{...a,x:.5}]));
+assert.ok(!T.homesteadPlace('woodFloor',0,0,0));assert.ok(T.homesteadPlace('woodFoundation',0,0,0));T.entities.push(a);assert.ok(T.homesteadPlace('woodFloor',0,0,0));assert.ok(!T.homesteadPlace('stoneFoundation',0,0,0));assert.ok(T.homesteadPlace('stoneFoundation',2.5,0,0));T.entities.push(b);assert.ok(!T.homesteadPlace('woodFloor',0,0,0));T.built.push(a,b);assert.ok(T.platformHasFloor(a));assert.ok(Math.abs(T.platformBounds('woodFloor',0,0).y-2.1)<1e-9);assert.ok(T.validHomestead({type:'stoneWall',rot:0}));console.log('PASS S02 platform graph, placement, support, grid, height and S01 compatibility');

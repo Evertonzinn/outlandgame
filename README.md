@@ -85,3 +85,7 @@ Sem desmontagem, irrigação, solo fértil variável, crescimento offline, agric
 ## Stronghold S01 (development)
 
 Buildable stone walls; see [docs/stronghold-s01.md](docs/stronghold-s01.md). G01 remains the graphics baseline. Full STRONGHOLD is not complete.
+
+## Stronghold S02 (development)
+
+Ground-level foundations and supported floors; see [docs/stronghold-s02.md](docs/stronghold-s02.md).
