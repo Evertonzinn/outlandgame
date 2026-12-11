@@ -1,3 +1,11 @@
+# OUTLAND — G01 Graphics Foundation
+
+Fundação gráfica sobre a versão 0.20.0, sem novas mecânicas. Abra `index.html` offline. Para editar, altere as fontes em `engine/` e execute `python3 tools/build.py`; não edite o HTML gerado diretamente.
+
+Veja [escopo, arquivos, execução e limitações](docs/G01.md) e [evidências de validação](docs/G01-validation.txt). Esta branch não foi homologada em GPU Android; não declara ganhos de FPS.
+
+---
+
 # OUTLAND 0.20.0 — SETTLEMENTS
 
 One World Software. Incremento sobre 0.19.0, sem novas dependências ou serviços pagos.

@@ -1,0 +1,47 @@
+PASS existing embedded GLB
+PASS multiple nodes and hierarchy
+PASS invalid accessor bounds
+PASS normalized indices rejected
+PASS invalid sampler filter rejected
+PASS unknown required extension rejected
+PASS hierarchy cycle rejected
+PASS singular matrix rejected
+PASS tree geometry and LOD
+PASS rock geometry and LOD
+PASS wood-wall geometry and LOD
+PASS stone-wall geometry and LOD
+PASS medieval-roof geometry and LOD
+PASS instancing fallback visits each instance
+PASS ANGLE adapter forwards divisor and draw
+PASS frustum prepared once gives matching sphere decisions
+PASS Mobile preset retains legacy low parameters
+PASS GLB restores texture units pixel-store and buffer
+PASS GLB dispose idempotent
+PASS GPU budget rejected before allocation
+20 G01 foundation checks passed
+PASS 0.20 runtime boots and GLB loads with mocked GPU
+PASS new journey retains valid save
+PASS inventory and crafting retain recipe behavior
+PASS save roundtrip preserves settlement, builds and inventory
+PASS movement and jump still execute
+PASS all requested graphics presets render commands
+PASS corrupt save recovers backup
+7 G01 runtime checks passed (DOM/WebGL simulated)
+PASS exact gameplay source preserved: 27 entrypoints: validSave, readSave, save, restore, snapshot, craft, build, attack, jump, update, harvest, collides, placementReason, confirmBuild, cancelBuild, growFarms, workSettlers, newState, enemyReset, use, collect, lineClear, begin, count, add, can, horseSnapshot
+jogador 5748 triangles/frame
+errante 4072 triangles/frame
+guard 5428 triangles/frame
+merchant 4206 triangles/frame
+villager 4206 triangles/frame
+smith 4242 triangles/frame
+traveler 4206 triangles/frame
+wolf 1530 triangles/frame
+deer 1602 triangles/frame
+boar 1558 triangles/frame
+PASS: geometry, finite unit normals, material IDs, and stable morph vertex counts
+b'llvmpipe (LLVM 19.1.7, 256 bits)' b'OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1'
+OUTLAND-G01 highp world True
+OUTLAND-G01 highp sky True
+OUTLAND-G01 mediump world True
+OUTLAND-G01 mediump sky True
+All source JS and four bundled scripts: node --check PASS
