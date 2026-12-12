@@ -21,7 +21,9 @@ vec3 waterColor(vec3 eye){
  float slope=.175*cos(q.y*.025)+.201*cos(q.y*.067);
  vec2 flow=river?normalize(vec2(slope,1.)):normalize(vec2(.81,.59));
  vec2 across=vec2(flow.y,-flow.x);
- float along=dot(q,flow),side=dot(q,across);
+ // River coordinates follow its centerline, avoiding world-origin-dependent phase.
+ float center=132.+7.*sin(q.y*.025)+3.*sin(q.y*.067);
+ float along=river?q.y:dot(q,flow),side=river?(q.x-center):dot(q,across);
  float speed=river?2.25:.76;
  float phaseA=along*2.2+side*.85-t*speed;
  float phaseB=side*3.1-along*.72+t*(river?1.5:.83);
