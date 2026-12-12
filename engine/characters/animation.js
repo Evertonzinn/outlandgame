@@ -62,12 +62,20 @@ const characterAnimation = (() => {
     const set=(name,x=0,y=0,z=0)=>{const k=boneIndex[name]*3;out[k]=x;out[k+1]=y;out[k+2]=z;};
     const total=CombatBalance.duration(profile),a=profile.windup/total,b=(profile.windup+profile.active)/total;
     const p=clamp(progress,0,1),wind=p<a?smooth(p/a):1,release=p>b?1-smooth((p-b)/(1-b)):1;
-    const w=wind*release, swing=smooth((p-a)/(b-a)),yaw=mix(1.05,-1.1,swing);
+    const w=wind*release, swing=smooth((p-a)/(b-a)),direction=profile.step===2?-1:1,yaw=mix(1.05,-1.1,swing)*direction;
     const fist=profile.weapon==='fist',axe=profile.weapon==='axe';
-    if(fist){
-      const punch=p<a?.45:mix(.45,1,smooth((p-a)/(b-a)));
-      set('Chest',.06*w,.12*w);
-      set('RightShoulder',-1.45*punch*w,.03*w,.02*w);
+    if(profile.kind==='heavy'&&!fist){
+      // An overhead strike uses the same deterministic pose for visuals and contact.
+      const angle=mix(-2.45,-.85,swing);
+      set('Pelvis',.06*w,.08*w);set('Spine',.11*swing*w);
+      set('Chest',.18*swing*w,-.12*w);
+      set('RightShoulder',angle*w,.06*w,.12*w);
+      set('RightElbow',mix(-.65,-.12,swing)*w);
+      set('RightHand',2.95*w);
+    }else if(fist){
+      const heavy=profile.kind==='heavy',punch=p<a?.45:mix(.45,1,smooth((p-a)/(b-a)));
+      set('Chest',(heavy?.20:.06)*w,.12*w*direction);
+      set('RightShoulder',-1.45*punch*w,.08*w*direction,.02*w);
       set('RightElbow',(-.85+.72*punch)*w);
       set('RightHand',.08*w);
     }else{

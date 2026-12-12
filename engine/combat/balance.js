@@ -8,6 +8,25 @@ const CombatBalance = (() => {
     fist:weapon(16,1.85,'blunt',{weapon:'fist',stamina:6,windup:.18,active:.15,recovery:.19}),axe:weapon(32,2.55,'slash',{weapon:'axe',stamina:13,windup:.38,active:.20,recovery:.36}),sword:weapon(40,2.85,'slash',{weapon:'sword',stamina:9,windup:.27,active:.19,recovery:.24}),
     bow:weapon(28,24,'pierce',{weapon:'bow',stamina:12,windup:0,active:.1,recovery:.75,cone:.7})
   });
+  // Three light strikes and a separate committed heavy strike, per existing weapon.
+  const heavyTuning=Object.freeze({
+    fist:{damage:24,stamina:12,windup:.32,active:.18,recovery:.36},
+    axe:{damage:52,stamina:23,windup:.58,active:.24,recovery:.52},
+    sword:{damage:60,stamina:18,windup:.44,active:.22,recovery:.42}
+  });
+  const combo=Object.freeze({max:3});
+  const moves=Object.freeze(Object.fromEntries(['fist','axe','sword'].map(id=>{
+    const base=weapons[id];
+    const light=Object.freeze([1,2,3].map(step=>Object.freeze({...base,kind:'light',step,
+      damage:Math.round(base.damage*[1,1.10,1.20][step-1]),
+      stamina:base.stamina+(step-1)*2,
+      recovery:base.recovery+(step===3?.10:0)})));
+    return [id,Object.freeze({light,heavy:Object.freeze({...base,...heavyTuning[id],kind:'heavy',step:1})})];
+  })));
+  function playerMove(id,kind='light',step=1){
+    const m=moves[id];
+    return kind==='heavy'?m?.heavy:m?.light[step-1];
+  }
   const enemies=Object.freeze({
     wanderer:enemy(10,'blunt',{weapon:'fist'}),wolf:enemy(12,'pierce'),boar:enemy(15),
     bandit:enemy(13,'slash',{weapon:'sword'}),captain:enemy(18,'slash',{weapon:'sword'}),
@@ -24,5 +43,5 @@ const CombatBalance = (() => {
   const dodge=Object.freeze({cost:17,duration:.32,cooldown:.85});
   const hit=Object.freeze({reaction:.3,recovery:.35,cooldown:.55});
   const duration=p=>p.windup+p.active+p.recovery;
-  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration});
+  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration,combo,playerMove});
 })();

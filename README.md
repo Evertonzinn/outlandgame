@@ -1,4 +1,4 @@
-> **Branch C01.03:** colisão física amostrada dos humanoides hostis contra o jogador, sobre C01.02.1. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Sem testes/builds nesta entrega. [C01.03](docs/C01.03.md) · [C01.02 e hotfix](docs/C01.02.md) · [C01.01](docs/C01.md).
+> **Branch C01.04:** combos de até três golpes leves e ataque pesado do jogador, sobre C01.03. Q / Atacar para leves, X / Pesado para pesados. Execute `python3 tools/build.py` antes de jogar. [C01.04](docs/C01.04.md) · [C01.03](docs/C01.03.md) · [C01.02](docs/C01.02.md).
 
 # OUTLAND — G01 Graphics Foundation
 
