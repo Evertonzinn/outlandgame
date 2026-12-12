@@ -29,8 +29,11 @@ function tree(m,e,lod=0){
      const t=(j+.5)/clusters,a=phase+j*2.399,spread=(wide?1.86:1.43)*s*Math.sin(Math.PI*t)*(.86+.25*random());
      const start=at(.31+.34*t),tip=[x+Math.cos(a)*spread,y+h*(.48+.46*t),z+Math.sin(a)*spread];
      const bend=start.map((v,i)=>v+(tip[i]-v)*.58);bend[1]-=.10*s;
-     branch(m,start,bend,.085*s*(1-t*.52),.042*s,bark,lod?4:6);
-     branch(m,bend,tip,.042*s,.014*s,shade(bark,1.03),lod?3:4);
+     if(lod)branch(m,start,tip,.085*s*(1-t*.52),.014*s,bark,3);
+     else{
+       branch(m,start,bend,.085*s*(1-t*.52),.042*s,bark,6);
+       branch(m,bend,tip,.042*s,.014*s,shade(bark,1.03),4);
+     }
      const cards=lod?3:5;
      for(let k=0;k<cards;k++){
        const a2=a+k*2.399,rr=(wide?.76:.62)*s*(.86+.26*random());
@@ -51,8 +54,11 @@ function tree(m,e,lod=0){
      const len=r*(.86+random()*.24);
      const mid=[start[0]+ux*len*.55,start[1]-.12*s*(1-t),start[2]+uz*len*.55];
      const tip=[start[0]+ux*len,start[1]+s*(.04+.18*t),start[2]+uz*len];
-     branch(m,start,mid,.043*s*(1-t*.55),.021*s,bark,lod?3:4);
-     branch(m,mid,tip,.021*s,.007*s,bark,lod?3:4);
+     if(lod)branch(m,start,tip,.043*s*(1-t*.55),.007*s,bark,3);
+     else{
+       branch(m,start,mid,.043*s*(1-t*.55),.021*s,bark,4);
+       branch(m,mid,tip,.021*s,.007*s,bark,3);
+     }
      const color=tint(.84+.24*random());
      leafCard(activeFoliage,start,tip,len*.99,.32+random()*.34,0,color);
      if(!lod){
