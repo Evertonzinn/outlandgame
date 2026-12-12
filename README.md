@@ -1,3 +1,5 @@
+> **Branch G02:** fontes de personagens/animação atualizadas sobre a S08. O `index.html` ainda é a distribuição anterior. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Nenhum teste/build foi executado nesta entrega. Escopo, limites e homologação: [docs/G02.md](docs/G02.md).
+
 # OUTLAND — G01 Graphics Foundation
 
 Fundação gráfica sobre a versão 0.20.0, sem novas mecânicas. Abra `index.html` offline. Para editar, altere as fontes em `engine/` e execute `python3 tools/build.py`; não edite o HTML gerado diretamente.
