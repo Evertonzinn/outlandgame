@@ -1,4 +1,4 @@
-> **Branch G03.02:** materiais naturais, relevo visual, trilhas e resposta à chuva sobre G03.01. Execute `python3 tools/build.py` antes de jogar. [G03.02](docs/G03.02.md) · [G03.01](docs/G03.01.md) · [C01.06](docs/C01.06.md).
+> **Branch G03.03:** vegetação procedural, árvores, arbustos, grama, samambaias e vento enraizado sobre G03.02. Execute `python3 tools/build.py` antes de jogar. [G03.03](docs/G03.03.md) · [G03.02](docs/G03.02.md) · [G03.01](docs/G03.01.md).
 
 # OUTLAND — G01 Graphics Foundation
 

@@ -1,4 +1,4 @@
-precision ${sharedPrecision} float;varying ${sharedPrecision} vec2 vUV;uniform sampler2D uTexture;uniform float uUseTexture;uniform float uMetallic;uniform float uRoughness;uniform float uExposure;uniform sampler2D uSurface;uniform sampler2D uNormalAtlas;uniform float uDetail;uniform vec4 uContact;uniform float uSunWarm;uniform float uSunEnergy;uniform sampler2D uTailor;uniform float uTailorReady;uniform vec4 uTorchA;uniform vec4 uTorchB;uniform float uStorm;uniform sampler2D uLeaves;uniform float uTerrain;uniform float uFire;uniform ${sharedPrecision} float uFoliage;uniform float uAssetsReady;varying ${sharedPrecision} vec3 vColor;varying ${sharedPrecision} vec3 vNorm;varying ${sharedPrecision} float vDist;varying ${sharedPrecision} vec3 vWorld;varying ${sharedPrecision} vec3 vLocal;varying ${sharedPrecision} float vMaterial;uniform vec3 uFog;uniform float uLight;uniform vec3 uSun;uniform float uFar;uniform ${sharedPrecision} float uTime;uniform ${sharedPrecision} float uWater;uniform ${sharedPrecision} float uVegetation;uniform sampler2D uShadowMap;uniform float uShadowPass;uniform float uShadowEnabled;uniform float uShadowTexel;varying ${sharedPrecision} vec4 vShadow;uniform ${sharedPrecision} vec3 uCam;float terrain(vec2 p){float x=p.x,z=p.y;float h=2.6+2.1*sin(x*.031)*cos(z*.026)+1.25*sin((x+z)*.075)+.6*cos(z*.17)*sin(x*.11);vec2 l=(p-vec2(-52.,-65.))*vec2(.83,1.);return h-8.*exp(-dot(l,l)/620.);}
+precision ${sharedPrecision} float;varying ${sharedPrecision} vec2 vUV;uniform sampler2D uTexture;uniform float uUseTexture;uniform float uMetallic;uniform float uRoughness;uniform float uExposure;uniform sampler2D uSurface;uniform sampler2D uNormalAtlas;uniform float uDetail;uniform vec4 uContact;uniform float uSunWarm;uniform float uSunEnergy;uniform sampler2D uTailor;uniform float uTailorReady;uniform vec4 uTorchA;uniform vec4 uTorchB;uniform ${sharedPrecision} float uStorm;uniform sampler2D uLeaves;uniform float uTerrain;uniform float uFire;uniform ${sharedPrecision} float uFoliage;uniform float uAssetsReady;varying ${sharedPrecision} vec3 vColor;varying ${sharedPrecision} vec3 vNorm;varying ${sharedPrecision} float vDist;varying ${sharedPrecision} vec3 vWorld;varying ${sharedPrecision} vec3 vLocal;varying ${sharedPrecision} float vMaterial;uniform vec3 uFog;uniform float uLight;uniform vec3 uSun;uniform float uFar;uniform ${sharedPrecision} float uTime;uniform ${sharedPrecision} float uWater;uniform ${sharedPrecision} float uVegetation;uniform sampler2D uShadowMap;uniform float uShadowPass;uniform float uShadowEnabled;uniform float uShadowTexel;varying ${sharedPrecision} vec4 vShadow;uniform ${sharedPrecision} vec3 uCam;float terrain(vec2 p){float x=p.x,z=p.y;float h=2.6+2.1*sin(x*.031)*cos(z*.026)+1.25*sin((x+z)*.075)+.6*cos(z*.17)*sin(x*.11);vec2 l=(p-vec2(-52.,-65.))*vec2(.83,1.);return h-8.*exp(-dot(l,l)/620.);}
 float visibility(vec3 n){if(uShadowEnabled<.5)return 1.;vec3 p=vShadow.xyz/vShadow.w*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.||p.z>1.||p.z<0.)return 1.;float sum=0.;float bias=max(.00075,.0022*(1.-max(0.,dot(n,uSun))));for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 rg=texture2D(uShadowMap,p.xy+vec2(float(x),float(y))*uShadowTexel).rg;float depth=rg.x+rg.y/255.;float w=(2.-abs(float(x)))*(2.-abs(float(y)));sum+=w*(p.z-bias<=depth?1.:.24);}float edge=min(min(p.x,1.-p.x),min(p.y,1.-p.y));return mix(1.,sum/16.,smoothstep(0.,.08,edge));}
 vec3 surface(vec2 p,vec2 tile){return texture2D(uSurface,(tile+(.015+.97*fract(p)))*.5).rgb;}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
@@ -9,7 +9,8 @@ vec3 filmic(vec3 x){x=max(x,vec3(0.));return clamp((x*(2.51*x+.03))/(x*(2.43*x+.
 /* @include:engine/materials/brdf.glsl */
 /* @include:engine/materials/terrain.glsl */
 void main(){if(uFire>.5){gl_FragColor=vec4(vColor,1.);return;}vec4 leaf=vec4(1.);if(uFoliage>.5){leaf=texture2D(uLeaves,vUV);if(leaf.a<.38)discard;}if(uShadowPass>.5){vec2 depthRG=fract(gl_FragCoord.z*vec2(1.,255.));depthRG.x-=depthRG.y/255.;gl_FragColor=vec4(depthRG,0.,1.);return;}vec3 n=normalize(vNorm);vec3 base=vColor;float naturalRough=-1.;float wetResponse=0.;
-if(uFoliage>.5){base=leaf.rgb*vColor; n=normalize(mix(n,vec3(0.,1.,0.),.64));}
+if(uFoliage>.5){base=leaf.rgb*vColor; n=normalize(mix(n,vec3(0.,1.,0.),vUV.x<.5?.45:.58));naturalRough=.93;wetResponse=.24;}
+else if(vMaterial>5.5&&vMaterial<6.5){n=normalize(mix(n,vec3(0.,1.,0.),.76));naturalRough=.96;wetResponse=.30;}
 else if(uUseTexture>.5){if(uUseTexture<1.5)base*=pow(texture2D(uTexture,vUV).rgb,vec3(2.2));}
 else if(vMaterial>4.5&&vMaterial<5.5){naturalRockMaterial(base,n,naturalRough,wetResponse);}
 else if(uTerrain>.5&&uWater<.5){terrainMaterial(base,n,naturalRough,wetResponse);}
@@ -39,14 +40,15 @@ if(naturalRough>=0.){
  rough=mix(naturalRough,max(.40,naturalRough*.57),wet);
  base*=mix(1.,.73,wet);
 }else rough=mix(rough,rough*.48,uStorm*.7);
-float metallic=vMaterial>4.5&&vMaterial<5.5?0.:vMaterial>3.5?.58:uMetallic;
+float metallic=vMaterial>4.5?0.:vMaterial>3.5?.58:uMetallic;
 // GGX already provides the cosine term; do not add a second diffuse lobe.
 float vis=uSunEnergy>.015?visibility(n):1.;
 vec3 direct=directBRDF(base,n,eyeDir,uSun,rough,metallic);
 vec3 color=base*(ambient+vec3(.018))*(1.-metallic*.65)+direct*sunTint*1.62*uSunEnergy*vis;
-if(uFoliage>.5){
+if(uFoliage>.5||vMaterial>5.5&&vMaterial<6.5){
  float transmission=max(0.,dot(-n,uSun)+.45);
- color+=base*vec3(.24,.33,.09)*uSunEnergy*transmission*mix(.5,1.,vis);
+ float thin=uFoliage>.5?mix(.7,1.,step(.5,vUV.x)):.76;
+ color+=base*vec3(.25,.35,.10)*uSunEnergy*transmission*thin*mix(.5,1.,vis);
 }
 float mottled=sin(vWorld.x*.71+sin(vWorld.z*.91))*sin(vWorld.z*.82+sin(vWorld.x*.63));
 color*=1.+mottled*.06;
