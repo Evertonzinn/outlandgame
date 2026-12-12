@@ -1,4 +1,4 @@
-> **Branch G02:** fontes de personagens/animação atualizadas sobre a S08. O `index.html` ainda é a distribuição anterior. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Nenhum teste/build foi executado nesta entrega. Escopo, limites e homologação: [docs/G02.md](docs/G02.md).
+> **Branch C01.01:** núcleo de combate sobre G02/S08. Execute `python3 tools/build.py` localmente antes de abrir o jogo; `index.html` ainda contém a distribuição anterior. Sem testes/builds nesta entrega. [Escopo, homologação e rollback](docs/C01.md).
 
 # OUTLAND — G01 Graphics Foundation
 

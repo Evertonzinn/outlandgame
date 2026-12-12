@@ -84,14 +84,17 @@ const characterAnimation = (() => {
     if(isPlayer&&!e.grounded)name='JUMP';else if(s.land>0)name='LAND';
     if(s.cue){name=s.cue.name;progress=1-s.cue.left/s.cue.duration;}
     if(isPlayer&&guarding){name='BLOCK';progress=0;}
-    if(attacking){name='ATTACK';progress=isPlayer?clamp(1-attackAnim/.68,0,1):f.wind>0?clamp((.58-f.wind)/.58,0,1)*.62:.62+.38*(1-f.recover/.35);}
+    if(attacking){name='ATTACK';progress=combatVisual(e).progress;}
     if(s.cue?.name==='HIT_REACTION'){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
     if(e.hp!==undefined&&e.hp<=0){name='DEAD';progress=1;}
     if(name!==s.name){event(s,'exit');s.name=name;s.age=0;s.phase='';s.progress=progress;event(s,'enter');}
     s.progress=progress;
+    const profile=isPlayer?(s.cue?.kind==='bow'?CombatBalance.weapons.bow:playerAttackProfile):
+      e.guardId!==undefined?CombatBalance.enemies.guard:s.cue?.kind==='defense'?CombatBalance.enemies.raidGuard:f?.profile||enemyCombatProfile(e);
+    const total=CombatBalance.duration(profile),activeStart=profile.windup/total,recoveryStart=(profile.windup+profile.active)/total;
     if(name==='ATTACK') {
-      // Player's active phase starts at the existing .39 s remaining damage threshold.
-      const active=isPlayer?.29/.68:.62, recovery=isPlayer?.44/.68:.72;
+      // Visual markers read authoritative combat timing; they never apply damage.
+      const active=activeStart,recovery=recoveryStart;
       const phase=progress<active?'wind-up':progress<recovery?'active':'recovery';
       if(phase!==s.phase){s.phase=phase;event(s,phase);}
     } else s.phase='';
@@ -117,7 +120,7 @@ const characterAnimation = (() => {
     if(name==='LAND'){let k=s.land/.2;lift-=.045*k;set('LeftHip',-.15*k);set('RightHip',-.15*k);set('LeftKnee',.35*k);set('RightKnee',.35*k);set('Spine',.12*k);}
     if(name==='ATTACK'||name==='GATHER') {
       const p=progress, gather=name==='GATHER', low=gather&&['fiber','berry','wheat'].includes(s.cue?.kind);
-      const active=isPlayer?.29/.68:.62, end=isPlayer?.44/.68:.72;
+      const active=gather?.29/.68:activeStart, end=gather?.44/.68:recoveryStart;
       const swing=p<active?mix(.1,-2.25,smooth(p/active)):p<end?mix(-2.25,-.35,smooth((p-active)/(end-active))):mix(-.35,.1,smooth((p-end)/(1-end)));
       set('RightShoulder',low?-.55:swing,.12,low?.1:.22);
       set('RightElbow',low?-.6:-.3-Math.sin(p*Math.PI)*.5);
@@ -220,7 +223,7 @@ const characterAnimation = (() => {
     const t=template('body:'+role,()=>makeHuman(role==='enemy',0,role==='enemy'?'':role,0,false,true));
     renderPart(s,t,e,y,scale,distant);
     if(isPlayer&&equippedArmor&&count(equippedArmor))renderPart(s,armor(equippedArmor),e,y,scale,distant);
-    let weapon=isPlayer?weaponId():e.role==='guard'||boss||banditCamp(e)?'sword':'fist';
+    let weapon=isPlayer?(attackAnim>0?playerAttackProfile.weapon:s.cue?.kind==='bow'&&bowCD>0?'bow':weaponId()):e.role==='guard'||boss||banditCamp(e)?'sword':'fist';
     if(isPlayer&&s.name==='GATHER')weapon=['tree','pine'].includes(s.cue?.kind)&&count('axe')?'axe':'fist';
     const visible=!isPlayer||weapon==='bow'||selected===weapon||s.name==='ATTACK'||s.name==='GATHER';
     if(weapon!=='fist'&&visible)renderPart(s,equipment(weapon),e,y,scale,distant);
