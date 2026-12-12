@@ -5,7 +5,7 @@ const CombatBalance = (() => {
   const enemy=(damage,type='blunt',extra={})=>weapon(damage,2.25,type,
     {stamina:0,windup:.58,active:.1,recovery:.25,cooldown:1.2,...extra});
   const weapons=Object.freeze({
-    fist:weapon(16,1.55,'blunt',{weapon:'fist',stamina:6,windup:.18,active:.15,recovery:.19}),axe:weapon(32,1.95,'slash',{weapon:'axe',stamina:13,windup:.38,active:.20,recovery:.36}),sword:weapon(40,2.30,'slash',{weapon:'sword',stamina:9,windup:.27,active:.19,recovery:.24}),
+    fist:weapon(16,1.85,'blunt',{weapon:'fist',stamina:6,windup:.18,active:.15,recovery:.19}),axe:weapon(32,2.55,'slash',{weapon:'axe',stamina:13,windup:.38,active:.20,recovery:.36}),sword:weapon(40,2.85,'slash',{weapon:'sword',stamina:9,windup:.27,active:.19,recovery:.24}),
     bow:weapon(28,24,'pierce',{weapon:'bow',stamina:12,windup:0,active:.1,recovery:.75,cone:.7})
   });
   const enemies=Object.freeze({
