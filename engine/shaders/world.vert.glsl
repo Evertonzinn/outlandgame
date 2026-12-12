@@ -20,4 +20,4 @@ if(uVegetation>.5){
    p.z+=cos(p.z*.6+uTime)*.028;
  }
 }
-if(uWater>.5)p.y+=.025*sin(p.x*.8+p.z*.55+uTime*(uWater>1.5?3.2:1.6));vShadow=uLightVP*vec4(p,1.);vMaterial=uTerrain>.5?-material/7.:material;vColor=vec3(aColor.r-material*2.,uTerrain>.5?aColor.g:green,aColor.b);vUV=aUV;vWorld=p;vLocal=q;vDist=distance(p,uCam);gl_Position=uVP*vec4(p,1.);}
+if(uWater>.5){float depth=aColor.r*8.;float shore=smoothstep(.03,.40,depth);if(uWater<2.5){float wave=sin(p.x*.8+p.z*.55-uTime*1.6)+.42*sin(p.x*.34-p.z*.93+uTime*1.1);p.y+=wave*(.018+.019*uStorm)*shore;}}vShadow=uLightVP*vec4(p,1.);vMaterial=uTerrain>.5?-material/7.:material;vColor=vec3(aColor.r-material*2.,uTerrain>.5?aColor.g:green,aColor.b);vUV=aUV;vWorld=p;vLocal=q;vDist=distance(p,uCam);gl_Position=uVP*vec4(p,1.);}
