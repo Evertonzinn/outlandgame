@@ -24,3 +24,11 @@ function sceneLighting(clock,weather=0,flash=0,interior=false){
    sunDir:unit([horizontal,solar,.43]),lightDir:unit([horizontal,Math.max(.12,solar),.43]),
    exposure:graphicsSettings.exposure*lerp(1.27,.94,day)*(interior?1.06:1)*(1-bolt*.13)};
 }
+
+// G03.05 — atmospheric parameters are transient, independent of save data.
+function sceneAtmosphere(lighting,quality,interior=false){
+ const dawn=lighting.sunWarm,storm=lighting.storm,night=1-Math.max(0,Math.min(1,lighting.daylight));
+ const mist=interior?.0015:.0045+dawn*.010+storm*.009+night*.002;
+ const shafts=interior?0:quality==='ultra'?.25:quality==='high'?.18:0;
+ return {mist,shafts:shafts*(.45+.55*dawn)*(1-storm*.72),heightFalloff:.115,interior:interior?1:0};
+}

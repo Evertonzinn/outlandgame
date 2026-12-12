@@ -1,4 +1,4 @@
-> **Branch G03.04:** sombras filtradas, alcance por preset e oclusão ambiental de terreno atualizável sobre G03.03. Execute `python3 tools/build.py` antes de jogar. [G03.04](docs/G03.04.md) · [G03.03](docs/G03.03.md) · [G03.02](docs/G03.02.md).
+> **Branch G03.05:** correção da sombra opaca dos atores, neblina por altitude e dispersão solar aproximada sobre G03.04. Execute `python3 tools/build.py` antes de jogar. [G03.05](docs/G03.05.md) · [G03.04.1](docs/G03.04.1.md) · [G03.04](docs/G03.04.md).
 
 # OUTLAND — G01 Graphics Foundation
 
