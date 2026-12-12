@@ -90,14 +90,18 @@ const characterAnimation = (() => {
     const m=s.world[index], [x,y,z]=p;
     return worldPoint(actor,heading,scale,[m[0]*x+m[1]*y+m[2]*z+m[9],m[3]*x+m[4]*y+m[5]*z+m[10],m[6]*x+m[7]*y+m[8]*z+m[11]]);
   }
+  function characterScale(e){
+    if(e===player||e.role)return 1;
+    return e.id==='boss0'||e.id?.startsWith('crypt')?1.35:1.08;
+  }
   function meleeSample(actor,profile,heading,elapsed){
     meleePose(meleeScratch.pose,profile,elapsed/CombatBalance.duration(profile));matrices(meleeScratch);
-    const point=p=>socketPoint(meleeScratch,sockets.rightHand,p,actor,heading);
+    const scale=characterScale(actor.entity),point=p=>socketPoint(meleeScratch,sockets.rightHand,p,actor,heading,scale);
     const hand=point([0,0,0]);
     // Coordinates match the G02 weapon mesh: sword blade, axe cutting edge, bare hand.
-    if(profile.weapon==='sword')return {hand,a:point([0,.14,0]),b:point([0,.92,0]),radius:.055};
-    if(profile.weapon==='axe')return {hand,a:point([.10,.32,0]),b:point([.24,.45,0]),radius:.105};
-    return {hand,a:hand,b:point([0,-.08,0]),radius:.12};
+    if(profile.weapon==='sword')return {hand,a:point([0,.14,0]),b:point([0,.92,0]),radius:.055*scale};
+    if(profile.weapon==='axe')return {hand,a:point([.10,.32,0]),b:point([.24,.45,0]),radius:.105*scale};
+    return {hand,a:hand,b:point([0,-.08,0]),radius:.12*scale};
   }
   function hurtboxes(actor){
     const e=actor.entity,kind=animalKind(e),heading=actor.heading;
@@ -107,8 +111,7 @@ const characterAnimation = (() => {
       return [capsule([0,h,-l*.65],[0,h,l*.65],w,'body'),
         capsule([0,h,.37],[0,h+(deer?.43:boar?.05:.19),l+.32],.17,'head')];
     }
-    const boss=!e.role&&e!==player&&(e.id==='boss0'||e.id?.startsWith('crypt'));
-    const scale=boss?1.35:e!==player&&!e.role?1.08:1,s=state(e);
+    const scale=characterScale(e),s=state(e);
     const p=(name,offset=[0,0,0])=>socketPoint(s,boneIndex[name],offset,actor,heading,scale);
     const capsule=(a,b,r,part)=>({a:p(a),b:p(b),radius:r*scale,part});
     const result=[capsule('Pelvis','Chest',.24,'torso'),
@@ -120,11 +123,11 @@ const characterAnimation = (() => {
     return result;
   }
   function animate(e,s,dt) {
-    const isPlayer=e===player, yawNow=e.heading??e.yaw??0;
+    const isPlayer=e===player, yawNow=e.heading??e.yaw??0,physicalEnemy=!isPlayer&&!!foeMoves.get(e.id)?.swing;
     s.seen=time;s.elapsed+=dt;
     const distanceToPlayer=isPlayer?0:dist(e,player);
     const hz=distanceToPlayer>28?6:distanceToPlayer>16?15:touch?30:60;
-    if(s.elapsed<1/hz&&!(e.hp<=0)&&!(isPlayer&&attackAnim>0))return;
+    if(s.elapsed<1/hz&&!(e.hp<=0)&&!(isPlayer&&attackAnim>0)&&!physicalEnemy)return;
     dt=s.elapsed;s.elapsed=0;
     const dx=e.x-s.x,dz=e.z-s.z,distance=Math.hypot(dx,dz);
     const travel=distance<Math.max(2,dt*16)?distance:0, blend=1-Math.exp(-dt*12);
@@ -143,17 +146,17 @@ const characterAnimation = (() => {
     const f=isPlayer?null:foeMoves.get(e.id);
     if(f?.wind>0)s.attackSeen=true;
     if(s.cue?.name==='HIT_REACTION'||!f||(!f.wind&&!f.recover))s.attackSeen=false;
-    const attacking=isPlayer?attackAnim>0:!!(s.attackSeen&&f&&(f.wind>0||f.recover>0));
+    const attacking=isPlayer?attackAnim>0:physicalEnemy||!!(s.attackSeen&&f&&(f.wind>0||f.recover>0));
     if(isPlayer&&!e.grounded)name='JUMP';else if(s.land>0)name='LAND';
     if(s.cue){name=s.cue.name;progress=1-s.cue.left/s.cue.duration;}
     if(isPlayer&&guarding){name='BLOCK';progress=0;}
     if(attacking){name='ATTACK';progress=combatVisual(e).progress;}
-    if(s.cue?.name==='HIT_REACTION'&&!(isPlayer&&attacking)){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
+    if(s.cue?.name==='HIT_REACTION'&&!(isPlayer&&attacking)&&!physicalEnemy){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
     if(e.hp!==undefined&&e.hp<=0){name='DEAD';progress=1;}
     if(name!==s.name){event(s,'exit');s.name=name;s.age=0;s.phase='';s.progress=progress;event(s,'enter');}
     s.progress=progress;
     const profile=isPlayer?(s.cue?.kind==='bow'?CombatBalance.weapons.bow:playerAttackProfile):
-      e.guardId!==undefined?CombatBalance.enemies.guard:s.cue?.kind==='defense'?CombatBalance.enemies.raidGuard:f?.profile||enemyCombatProfile(e);
+      physicalEnemy?f.swing.profile:e.guardId!==undefined?CombatBalance.enemies.guard:s.cue?.kind==='defense'?CombatBalance.enemies.raidGuard:f?.profile||enemyCombatProfile(e);
     const total=CombatBalance.duration(profile),activeStart=profile.windup/total,recoveryStart=(profile.windup+profile.active)/total;
     if(name==='ATTACK') {
       // Visual markers read authoritative combat timing; they never apply damage.
@@ -199,8 +202,8 @@ const characterAnimation = (() => {
     if(name==='INTERACT'){set('RightShoulder',-.8);set('RightElbow',-.45);set('Chest',.12);}
     if(name==='HIT_REACTION'){const recoil=Math.sin(progress*Math.PI);set('Spine',-.18*recoil);set('Chest',-.12*recoil,0,(s.cue?.kind==='right'?.2:s.cue?.kind==='left'?-.2:.08)*recoil);set('Head',.12*recoil);}
     if(name==='DEAD'){set('Root',-1.4);lift=.12;}
-    const physicalMelee=isPlayer&&attacking&&name==='ATTACK';
-    if(physicalMelee){meleePose(a,playerAttackProfile,progress);lift=0;}
+    const physicalMelee=(isPlayer&&attacking||physicalEnemy)&&name==='ATTACK';
+    if(physicalMelee){meleePose(a,profile,progress);lift=0;}
     const weight=name==='DEAD'||physicalMelee?1:1-Math.exp(-dt*(name==='ATTACK'?24:14));
     for(let i=0;i<a.length;i++)s.pose[i]=mix(s.pose[i],a[i],weight);
     s.lift=mix(s.lift,lift,weight);matrices(s);s.revision++;
@@ -283,12 +286,12 @@ const characterAnimation = (() => {
   }
   function render(e,y) {
     const s=state(e),isPlayer=e===player,boss=!e.role&&!isPlayer&&(e.id==='boss0'||e.id?.startsWith('crypt'));
-    const role=isPlayer?'':e.role||(boss?'guard':'enemy'),scale=boss?1.35:!isPlayer&&!e.role?1.08:1;
+    const role=isPlayer?'':e.role||(boss?'guard':'enemy'),scale=characterScale(e);
     const distant=!isPlayer&&dist(e,player)>(['potato','low','mobile'].includes(quality)?16:28);
     const t=template('body:'+role,()=>makeHuman(role==='enemy',0,role==='enemy'?'':role,0,false,true));
     renderPart(s,t,e,y,scale,distant);
     if(isPlayer&&equippedArmor&&count(equippedArmor))renderPart(s,armor(equippedArmor),e,y,scale,distant);
-    let weapon=isPlayer?(attackAnim>0?playerAttackProfile.weapon:s.cue?.kind==='bow'&&bowCD>0?'bow':weaponId()):e.role==='guard'||boss||banditCamp(e)?'sword':'fist';
+    let weapon=isPlayer?(attackAnim>0?playerAttackProfile.weapon:s.cue?.kind==='bow'&&bowCD>0?'bow':weaponId()):foeMoves.get(e.id)?.swing?.profile.weapon||(e.role==='guard'||boss||banditCamp(e)?'sword':'fist');
     if(isPlayer&&s.name==='GATHER')weapon=['tree','pine'].includes(s.cue?.kind)&&count('axe')?'axe':'fist';
     const visible=!isPlayer||weapon==='bow'||selected===weapon||s.name==='ATTACK'||s.name==='GATHER';
     if(weapon!=='fist'&&visible)renderPart(s,equipment(weapon),e,y,scale,distant);

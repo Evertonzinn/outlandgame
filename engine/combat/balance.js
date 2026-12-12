@@ -9,10 +9,10 @@ const CombatBalance = (() => {
     bow:weapon(28,24,'pierce',{weapon:'bow',stamina:12,windup:0,active:.1,recovery:.75,cone:.7})
   });
   const enemies=Object.freeze({
-    wanderer:enemy(10),wolf:enemy(12,'pierce'),boar:enemy(15),
-    bandit:enemy(13,'slash'),captain:enemy(18,'slash'),
-    sentinel:enemy(14,'slash'),knight:enemy(20,'slash'),boss:enemy(18),
-    enragedBoss:enemy(24,'blunt',{windup:.42}),
+    wanderer:enemy(10,'blunt',{weapon:'fist'}),wolf:enemy(12,'pierce'),boar:enemy(15),
+    bandit:enemy(13,'slash',{weapon:'sword'}),captain:enemy(18,'slash',{weapon:'sword'}),
+    sentinel:enemy(14,'slash',{weapon:'sword'}),knight:enemy(20,'slash',{weapon:'sword'}),boss:enemy(18,'blunt',{weapon:'sword'}),
+    enragedBoss:enemy(24,'blunt',{windup:.42,weapon:'sword'}),
     guard:enemy(14,'slash',{reach:2.15,windup:0,cooldown:1.8}),
     raidGuard:enemy(12,'blunt',{reach:1.9,windup:0,cooldown:1.8}),
     boarGuard:enemy(18,'blunt',{reach:1.9,windup:0,cooldown:1.8}),

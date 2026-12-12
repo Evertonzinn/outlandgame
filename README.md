@@ -1,4 +1,4 @@
-> **Branch C01.02.1 (hotfix de dano):** colisão física amostrada dos golpes corpo a corpo do jogador, sobre C01.01/G02/S08. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Sem testes/builds nesta entrega. [Escopo e homologação C01.02](docs/C01.02.md) · [C01.01](docs/C01.md).
+> **Branch C01.03:** colisão física amostrada dos humanoides hostis contra o jogador, sobre C01.02.1. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Sem testes/builds nesta entrega. [C01.03](docs/C01.03.md) · [C01.02 e hotfix](docs/C01.02.md) · [C01.01](docs/C01.md).
 
 # OUTLAND — G01 Graphics Foundation
 
