@@ -1,4 +1,4 @@
-> **Branch C01.06:** inteligência tática de humanoides, defesa com arma, esquiva física e coordenação de ataques, sobre C01.05. Execute `python3 tools/build.py` antes de jogar. [C01.06](docs/C01.06.md) · [C01.05](docs/C01.05.md) · [C01.04](docs/C01.04.md).
+> **Branch G03.01:** iluminação ambiental, exposição, céu e correção de cores sobre o ciclo C01 consolidado. Execute `python3 tools/build.py` antes de jogar. [G03.01](docs/G03.01.md) · [C01.06](docs/C01.06.md) · [G01](docs/G01.md).
 
 # OUTLAND — G01 Graphics Foundation
 

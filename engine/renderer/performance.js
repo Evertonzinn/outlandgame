@@ -8,5 +8,5 @@ function meter(gl){let buffers=new Map(),bound=null,stats={drawCalls:0,triangles
  return {stats,begin(){stats.drawCalls=stats.triangles=0},sample(ms){stats.frameMs=stats.frameMs?stats.frameMs*.95+ms*.05:ms;stats.fps=1000/stats.frameMs}};
 }
 /* @include:engine/renderer/instancing.js */
-root.OutlandPerformance={presets,settings:graphicsSettings,visible,frustum,meter,instancing};if(typeof module!=='undefined')module.exports=root.OutlandPerformance;
+root.OutlandPerformance={presets,settings:graphicsSettings,visible,frustum,meter,instancing,sceneLighting};if(typeof module!=='undefined')module.exports=root.OutlandPerformance;
 })(globalThis);

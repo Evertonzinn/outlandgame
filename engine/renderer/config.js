@@ -2,3 +2,25 @@ const presets={potato:{far:62,dpr:.75,chunks:1,target:30},mobile:{far:82,dpr:1,c
 // Legacy 'low' is an alias, not a second entry in the menu cycle.
 Object.defineProperty(presets,'low',{value:presets.mobile,enumerable:false});
 const graphicsSettings=Object.freeze({exposure:1.20,lodNear:50,lodFar:66,shadowSizes:Object.freeze({medium:768,high:1024,ultra:2048})});
+
+// G03.01: one deterministic lighting state for the world, sky and diagnostics.
+// All palette entries are display-space horizon colors; shader lighting is linear.
+function sceneLighting(clock,weather=0,flash=0,interior=false){
+ const clamp01=x=>Math.max(0,Math.min(1,x)),lerp=(a,b,t)=>a+(b-a)*t;
+ const smooth=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t);};
+ const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+ const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+ const angle=(clock-6)*Math.PI/12,solar=Math.sin(angle),horizontal=Math.cos(angle)*.86;
+ const storm=clamp01(weather),bolt=clamp01(flash),day=smooth(-.16,.55,solar);
+ const warmth=(1-smooth(.08,.58,Math.abs(solar)))*smooth(-.20,.03,solar);
+ const sunEnergy=smooth(-.035,.28,solar)*(1-storm*.76)*(interior?.12:1);
+ const daylight=Math.max(.10,Math.min(1,lerp(.17,1,day)*(1-storm*.26)+bolt*.48));
+ let fog=blend([.080,.112,.180],[.59,.70,.78],day);
+ fog=blend(fog,[.76,.48,.30],warmth*.38);
+ fog=blend(fog,blend([.12,.16,.22],[.43,.49,.55],day),storm*.55);
+ if(interior)fog=fog.map(v=>v*.66);
+ return {solar,daylight:interior?Math.min(daylight,.32):daylight,sunEnergy,
+   sunWarm:warmth,storm,flash:bolt,fog,
+   sunDir:unit([horizontal,solar,.43]),lightDir:unit([horizontal,Math.max(.12,solar),.43]),
+   exposure:graphicsSettings.exposure*lerp(1.27,.94,day)*(interior?1.06:1)*(1-bolt*.13)};
+}
