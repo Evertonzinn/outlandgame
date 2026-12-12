@@ -1,4 +1,4 @@
-> **Branch G03.03:** vegetação procedural, árvores, arbustos, grama, samambaias e vento enraizado sobre G03.02. Execute `python3 tools/build.py` antes de jogar. [G03.03](docs/G03.03.md) · [G03.02](docs/G03.02.md) · [G03.01](docs/G03.01.md).
+> **Branch G03.04:** sombras filtradas, alcance por preset e oclusão ambiental de terreno atualizável sobre G03.03. Execute `python3 tools/build.py` antes de jogar. [G03.04](docs/G03.04.md) · [G03.03](docs/G03.03.md) · [G03.02](docs/G03.02.md).
 
 # OUTLAND — G01 Graphics Foundation
 
