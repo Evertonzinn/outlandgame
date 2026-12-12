@@ -1,4 +1,4 @@
-> **Branch G03.01:** iluminação ambiental, exposição, céu e correção de cores sobre o ciclo C01 consolidado. Execute `python3 tools/build.py` antes de jogar. [G03.01](docs/G03.01.md) · [C01.06](docs/C01.06.md) · [G01](docs/G01.md).
+> **Branch G03.02:** materiais naturais, relevo visual, trilhas e resposta à chuva sobre G03.01. Execute `python3 tools/build.py` antes de jogar. [G03.02](docs/G03.02.md) · [G03.01](docs/G03.01.md) · [C01.06](docs/C01.06.md).
 
 # OUTLAND — G01 Graphics Foundation
 

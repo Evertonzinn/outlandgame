@@ -7,9 +7,12 @@ vec3 bump(vec3 n,vec3 detail,float strength,vec3 axis){vec3 t=axis-n*dot(axis,n)
 vec3 filmic(vec3 x){x=max(x,vec3(0.));return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 
 /* @include:engine/materials/brdf.glsl */
-void main(){if(uFire>.5){gl_FragColor=vec4(vColor,1.);return;}vec4 leaf=vec4(1.);if(uFoliage>.5){leaf=texture2D(uLeaves,vUV);if(leaf.a<.38)discard;}if(uShadowPass>.5){vec2 depthRG=fract(gl_FragCoord.z*vec2(1.,255.));depthRG.x-=depthRG.y/255.;gl_FragColor=vec4(depthRG,0.,1.);return;}vec3 n=normalize(vNorm);vec3 base=vColor;
+/* @include:engine/materials/terrain.glsl */
+void main(){if(uFire>.5){gl_FragColor=vec4(vColor,1.);return;}vec4 leaf=vec4(1.);if(uFoliage>.5){leaf=texture2D(uLeaves,vUV);if(leaf.a<.38)discard;}if(uShadowPass>.5){vec2 depthRG=fract(gl_FragCoord.z*vec2(1.,255.));depthRG.x-=depthRG.y/255.;gl_FragColor=vec4(depthRG,0.,1.);return;}vec3 n=normalize(vNorm);vec3 base=vColor;float naturalRough=-1.;float wetResponse=0.;
 if(uFoliage>.5){base=leaf.rgb*vColor; n=normalize(mix(n,vec3(0.,1.,0.),.64));}
 else if(uUseTexture>.5){if(uUseTexture<1.5)base*=pow(texture2D(uTexture,vUV).rgb,vec3(2.2));}
+else if(vMaterial>4.5&&vMaterial<5.5){naturalRockMaterial(base,n,naturalRough,wetResponse);}
+else if(uTerrain>.5&&uWater<.5){terrainMaterial(base,n,naturalRough,wetResponse);}
 else if(vMaterial>.5){
  float material=floor(vMaterial+.5);vec2 tile=vec2(mod(material-1.,2.),floor((material-1.)*.5));
  vec2 uv=vec2(abs(n.x)>.65?vLocal.z:vLocal.x,vLocal.y);if(abs(n.y)>.72)uv=vLocal.xz;
@@ -17,8 +20,7 @@ else if(vMaterial>.5){
 }
 else if(uAssetsReady>.5&&uWater<.5){
  float detail=1.-smoothstep(32.,83.,vDist);vec3 tex;
- if(uTerrain>.5){vec2 p=vWorld.xz*.74;float path=1.-smoothstep(1.65,3.1,abs(vWorld.x-(.3*vWorld.z+5.+5.*sin(vWorld.z*.045))));path*=step(-100.,vWorld.z)*step(vWorld.z,30.);float village=1.-smoothstep(8.,18.,length(vWorld.xz-vec2(74.,67.)));float trail=(1.-smoothstep(1.2,2.9,abs(vWorld.x-(1.07*vWorld.z+3.2*sin(vWorld.z*.12)))))*step(1.,vWorld.z)*step(vWorld.z,67.);path=max(path,trail);float sand=1.-smoothstep(.25,.7,vWorld.y);float stony=max(smoothstep(11.,19.,vWorld.y),(1.-smoothstep(.32,.62,n.y)));float dirtBlend=max(path,sand),rockBlend=max(stony,village*.76);vec3 g=surface(p,vec2(0.,0.)),d=surface(p*.83,vec2(1.,0.)),r=surface(p*.65,vec2(0.,1.));tex=mix(mix(g,d,dirtBlend),r,rockBlend);float macro=sin(vWorld.x*.19+sin(vWorld.z*.23))*sin(vWorld.z*.16+sin(vWorld.x*.12));base*=1.+macro*.16;if(uDetail>.5&&vDist<42.){vec3 nm=mix(mix(normalTile(p,vec2(0.,0.)),normalTile(p*.83,vec2(1.,0.)),dirtBlend),normalTile(p*.65,vec2(0.,1.)),rockBlend);n=bump(n,nm,1.1*(1.-smoothstep(15.,42.,vDist)),vec3(1.,0.,0.));}float mask=clamp(lum(tex)/.43,.46,1.65);base*=mix(1.,mask,.83*detail+.12);base=mix(base,tex*1.02,.23*detail*(1.-smoothstep(18.,23.,vWorld.y)));}
- else{vec2 p=vec2(abs(n.x)>.63?vLocal.z:vLocal.x,vLocal.y);if(abs(n.y)>.7)p=vLocal.xz;float green=step(vColor.r*1.12,vColor.g)*step(vColor.b*1.04,vColor.g);float wood=step(vColor.g*1.12,vColor.r)*step(vColor.b*1.09,vColor.g);vec2 tile=green>.5?vec2(0.,0.):wood>.5?vec2(1.,1.):vec2(0.,1.);tex=surface(p*vec2(1.6,.75),tile);float avg=wood>.5?.34:green>.5?.43:.54;base*=mix(1.,clamp(lum(tex)/avg,.50,1.62),.78*detail);if(uDetail>1.5&&vDist<25.){vec3 nm=normalTile(p*vec2(1.6,.75),tile);vec3 axis=abs(n.x)>.63?vec3(0.,0.,1.):vec3(1.,0.,0.);n=bump(n,nm,.85*(1.-smoothstep(8.,25.,vDist)),axis);}}
+ {vec2 p=vec2(abs(n.x)>.63?vLocal.z:vLocal.x,vLocal.y);if(abs(n.y)>.7)p=vLocal.xz;float green=step(vColor.r*1.12,vColor.g)*step(vColor.b*1.04,vColor.g);float wood=step(vColor.g*1.12,vColor.r)*step(vColor.b*1.09,vColor.g);vec2 tile=green>.5?vec2(0.,0.):wood>.5?vec2(1.,1.):vec2(0.,1.);tex=surface(p*vec2(1.6,.75),tile);float avg=wood>.5?.34:green>.5?.43:.54;base*=mix(1.,clamp(lum(tex)/avg,.50,1.62),.78*detail);if(uDetail>1.5&&vDist<25.){vec3 nm=normalTile(p*vec2(1.6,.75),tile);vec3 axis=abs(n.x)>.63?vec3(0.,0.,1.):vec3(1.,0.,0.);n=bump(n,nm,.85*(1.-smoothstep(8.,25.,vDist)),axis);}}
 }
 // Work in linear light; derive the hemisphere after material normal perturbation.
 if(uUseTexture<.5||uFoliage>.5)base=pow(max(base,vec3(0.)),vec3(2.2));
@@ -32,8 +34,12 @@ skyFill=mix(skyFill,vec3(.29,.33,.37)*mix(.45,1.,uLight),uStorm*.6);
 vec3 ambient=mix(groundFill,skyFill,hemi);
 vec3 eyeDir=normalize(uCam-vWorld);
 float rough=vMaterial>3.5?.30:(vMaterial>2.5?.75:(vMaterial>.5?.84:uRoughness));
-rough=mix(rough,rough*.48,uStorm*.7);
-float metallic=vMaterial>3.5?.58:uMetallic;
+if(naturalRough>=0.){
+ float wet=clamp(uStorm*wetResponse,0.,1.);
+ rough=mix(naturalRough,max(.40,naturalRough*.57),wet);
+ base*=mix(1.,.73,wet);
+}else rough=mix(rough,rough*.48,uStorm*.7);
+float metallic=vMaterial>4.5&&vMaterial<5.5?0.:vMaterial>3.5?.58:uMetallic;
 // GGX already provides the cosine term; do not add a second diffuse lobe.
 float vis=uSunEnergy>.015?visibility(n):1.;
 vec3 direct=directBRDF(base,n,eyeDir,uSun,rough,metallic);
@@ -46,6 +52,6 @@ float mottled=sin(vWorld.x*.71+sin(vWorld.z*.91))*sin(vWorld.z*.82+sin(vWorld.x*
 color*=1.+mottled*.06;
 float rim=pow(1.-max(0.,dot(eyeDir,n)),3.);
 color+=base*skyFill*rim*.10;
-if(vMaterial>.5)color*=mix(.82,1.,smoothstep(.04,.38,vLocal.y));
+if(vMaterial>.5&&vMaterial<4.5)color*=mix(.82,1.,smoothstep(.04,.38,vLocal.y));
 if(uTerrain>.5){vec2 offset=(vWorld.xz-uContact.xz)/max(.3,uContact.y);float contact=exp(-dot(offset,offset)*2.4);color*=1.-contact*.39*uContact.w;}
 if(uWater>.5){float wave=sin(vWorld.x*2.8+vWorld.z*1.55+uTime*1.6)+sin(vWorld.z*3.2-vWorld.x*1.34-uTime*1.15);vec3 wn=normalize(vec3(.08*cos(vWorld.x*2.8+vWorld.z*1.55+uTime*1.6)+.04*sin(vWorld.z*7.),1.,.11*cos(vWorld.z*3.2-vWorld.x*1.34-uTime*1.15)+.04*sin(vWorld.x*6.)));vec3 eye=normalize(uCam-vWorld);float fres=pow(1.-clamp(dot(eye,wn),0.,1.),3.);float glint=pow(max(0.,dot(reflect(-uSun,wn),eye)),35.);float rx=132.+7.*sin(vWorld.z*.025)+3.*sin(vWorld.z*.067);float rw=(4.1+.65*sin(vWorld.z*.042))*clamp(min(vWorld.z+152.,152.-vWorld.z)/8.,0.,1.);float depth=uWater>1.5?max(0.,rw-abs(vWorld.x-rx))*.38:max(0.,.25-terrain(vWorld.xz));vec3 water=mix(vec3(.095,.27,.20),vec3(.012,.065,.105),clamp(depth/5.,0.,1.));float foam=(1.-smoothstep(.03,.42,depth))*(.5+.5*sin(vWorld.x*4.+vWorld.z*3.+uTime*2.));vec3 reflected=reflect(-eye,wn);vec3 skyColor=mix(pow(uFog,vec3(2.2)),vec3(.045,.17,.33)*max(.13,uLight),smoothstep(0.,.75,reflected.y));color=mix(water*(.25+.75*uLight),skyColor,.05+.86*fres)+sunTint*glint*uSunEnergy*1.4+wave*.009+foam*.19;if(uWater>1.5){float flow=sin(vWorld.x*10.+sin(vWorld.z*2.-uTime*2.))+sin(vWorld.z*2.3-uTime*5.+sin(vWorld.x*3.));float streak=smoothstep(1.1,1.92,flow);float rapid=uWater>2.5?1.:exp(-abs(vWorld.z+114.)*.34);color+=vec3(.33,.43,.43)*(streak*.14+rapid*(.26+.36*streak));}}vec3 da=uTorchA.xyz-vWorld,db=uTorchB.xyz-vWorld;float la=max(0.,1.-length(da)/7.),lb=max(0.,1.-length(db)/7.);float lightLocal=la*la*uTorchA.w*(.30+.70*max(0.,dot(n,da/max(.01,length(da)))))+lb*lb*uTorchB.w*(.30+.70*max(0.,dot(n,db/max(.01,length(db)))));color+=base*vec3(2.2,1.15,.40)*lightLocal;float groundMist=exp(-max(0.,vWorld.y)*.15);float f=1.-exp(-pow(vDist/max(uFar*.96,1.),1.65)*(.90+uStorm*1.1+groundMist*.16));f=min(f,.94);color=filmic(color*uExposure);float highlight=smoothstep(.58,1.,max(color.r,max(color.g,color.b)));color=mix(color,vec3(lum(color)),highlight*.09);vec3 fogLinear=pow(max(uFog,vec3(0.)),vec3(2.2));color=mix(color,fogLinear,f);gl_FragColor=vec4(pow(max(color,vec3(0.)),vec3(1./2.2)),1.);}
