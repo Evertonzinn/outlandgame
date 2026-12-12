@@ -1,4 +1,4 @@
-> **Branch C01.04:** combos de até três golpes leves e ataque pesado do jogador, sobre C01.03. Q / Atacar para leves, X / Pesado para pesados. Execute `python3 tools/build.py` antes de jogar. [C01.04](docs/C01.04.md) · [C01.03](docs/C01.03.md) · [C01.02](docs/C01.02.md).
+> **Branch C01.05:** parry com escudo, postura e contra-ataques sobre C01.04. G / Defender no timing do impacto; Q ou X para aproveitar a abertura. Execute `python3 tools/build.py` antes de jogar. [C01.05](docs/C01.05.md) · [C01.04](docs/C01.04.md) · [C01.03](docs/C01.03.md).
 
 # OUTLAND — G01 Graphics Foundation
 

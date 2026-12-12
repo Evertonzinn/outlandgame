@@ -42,6 +42,11 @@ const CombatBalance = (() => {
   const shield=Object.freeze({minimum:5,cost:12,damageFactor:.2,cone:.25,drain:5});
   const dodge=Object.freeze({cost:17,duration:.32,cooldown:.85});
   const hit=Object.freeze({reaction:.3,recovery:.35,cooldown:.55});
+  const parry=Object.freeze({window:.22,cooldown:.75,cost:8,stagger:1.25,strain:35});
+  const posture=Object.freeze({max:100,delay:1.4,regen:24,playerStagger:.85,enemyStagger:1.15,
+    counterWindow:1.8,counterFactor:1.25,blockedFactor:1.4,
+    light:Object.freeze({fist:15,axe:25,sword:20}),
+    heavy:Object.freeze({fist:35,axe:58,sword:46})});
   const duration=p=>p.windup+p.active+p.recovery;
-  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration,combo,playerMove});
+  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration,combo,playerMove,parry,posture});
 })();

@@ -25,6 +25,11 @@ const CombatCore = (() => {
     // Consume before hit selection: an empty swing cannot hit later or damage twice.
     attack.spent=true;return true;
   }
+  function postureImpact(current,amount){
+    const max=CombatBalance.posture.max;
+    const strain=Math.min(max,Math.max(0,Number.isFinite(current)?current:0)+Math.max(0,Number.isFinite(amount)?amount:0));
+    return {strain:strain>=max?0:strain,broken:strain>=max};
+  }
   function resolve(attacker,defender,profile,contact,{projectile=false}={}) {
     const miss=reason=>({hit:false,reason,damage:0,staminaCost:0});
     if(!profile||!contact?.connected)return miss('geometry');
@@ -38,13 +43,27 @@ const CombatCore = (() => {
     const shield=CombatBalance.shield;
     const frontal=Number.isFinite(contact.defenseFacing)&&contact.defenseFacing>shield.cone;
     const defending=defender.guarding&&defender.shield&&frontal;
+    const parry=CombatBalance.parry,posture=CombatBalance.posture;
+    const parried=!projectile&&defending&&defender.isPlayer&&attacker.parryable&&
+      defender.parryWindow>0&&Number.isFinite(defender.stamina)&&defender.stamina>=parry.cost;
+    if(parried)return {hit:true,parried:true,damage:0,nextHP:defender.hp,killed:false,blocked:true,
+      guardBroken:false,staminaCost:parry.cost,postureDamage:0,counter:false,
+      type:profile.type,angle:contact.angle,distance:contact.distance,reaction:0};
     const blocked=defending&&defender.stamina!==null&&defender.stamina>=shield.cost;
     const guardBroken=defending&&!blocked;
-    const raw=profile.damage*(1-reduction)*(1-resistance)*(blocked?shield.damageFactor:1);
+    const counter=!projectile&&attacker.isPlayer&&!!profile.kind&&defender.counterOpen===true;
+    const raw=profile.damage*(counter?posture.counterFactor:1)*(1-reduction)*(1-resistance)*(blocked?shield.damageFactor:1);
     if(!Number.isFinite(raw)||raw<0)return miss('damage');
     const damage=Math.min(defender.hp,Math.ceil(raw));
+    let postureDamage=0;
+    if(!projectile&&defender.isPlayer){
+      postureDamage=guardBroken?posture.max:Math.ceil(profile.damage*(blocked?posture.blockedFactor:1));
+    }else if(!projectile&&attacker.isPlayer&&defender.postureEnabled&&profile.kind){
+      postureDamage=(profile.kind==='heavy'?posture.heavy:posture.light)[profile.weapon]??0;
+      if(profile.kind==='light'&&profile.step===3)postureDamage+=5;
+    }
     return {hit:true,damage,nextHP:defender.hp-damage,killed:damage>=defender.hp,
-      blocked,guardBroken,staminaCost:blocked?shield.cost:0,type:profile.type,
+      blocked,guardBroken,parried:false,counter,postureDamage,staminaCost:blocked?shield.cost:guardBroken?Math.max(0,defender.stamina??0):0,type:profile.type,
       angle:contact.angle,distance:contact.distance,reaction:CombatBalance.hit.reaction};
   }
   function canGuard(actor,hasShield) {
@@ -54,5 +73,5 @@ const CombatCore = (() => {
   function canDodge(actor,cooldown) {
     return actor.enabled&&actor.hp>0&&!actor.attacking&&actor.recovery<=0&&cooldown<=0&&actor.stamina>=CombatBalance.dodge.cost;
   }
-  return Object.freeze({canStart,begin,phase,consume,resolve,canGuard,canDodge});
+  return Object.freeze({canStart,begin,phase,consume,resolve,canGuard,canDodge,postureImpact});
 })();
