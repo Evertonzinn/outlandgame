@@ -90,6 +90,7 @@ function clearEnemyTactic(f){
 function tickEnemyTactics(f,dt){
   f.defenseCD=Math.max(0,(f.defenseCD||0)-dt);
   f.retreatCD=Math.max(0,(f.retreatCD||0)-dt);
+  f.retreatCheck=Math.max(0,(f.retreatCheck||0)-dt);
   f.tacticLeft=Math.max(0,(f.tacticLeft||0)-dt);
   if(!f.tacticLeft)f.tactic=null;
 }
@@ -154,9 +155,12 @@ function updateHumanTactics(e,f,d,dt){
   }
   const exposed=attackAnim>0&&combatVisual(player).name==='recovery';
   const low=e.hp<=(e.id==='boss0'?25:20),strained=(f.posture||0)>=70;
-  if((low||strained)&&!(f.retreatCD>0)&&!(f.counter>0)&&d<2.4&&Math.random()<t.retreat){
-    f.tactic='retreat';f.tacticLeft=tuning.retreatTime;f.retreatCD=tuning.retreatCooldown;
-    return true;
+  if((low||strained)&&!(f.retreatCD>0)&&!(f.retreatCheck>0)&&!(f.counter>0)&&d<2.4){
+    f.retreatCheck=.5;
+    if(Math.random()<t.retreat){
+      f.tactic='retreat';f.tacticLeft=tuning.retreatTime;f.retreatCD=tuning.retreatCooldown;
+      return true;
+    }
   }
   const slots=enemyPlayerAttackSlots();
   if(d<1.8&&e.cd<=0&&slots<tuning.maxAttackers&&!(f.counter>0)){
@@ -170,7 +174,7 @@ function updateHumanTactics(e,f,d,dt){
       return true;
     }
   }else f.attackWait=null;
-  if(d>2.0&&slots<tuning.maxAttackers){
+  if((d>2.0||d>=1.8&&e.cd<=0&&!(f.counter>0))&&slots<tuning.maxAttackers){
     f.walking=actorStep(e,player,t.pace,dt);return true;
   }
   // During cooldown or when another opponent owns the attack slot, circle
