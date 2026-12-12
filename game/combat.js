@@ -8,6 +8,7 @@ function combatActor(e,structure=false){
     isPlayer,parryable:!isPlayer&&!g&&!structure&&!animalKind(e),
     postureEnabled:!isPlayer&&!g&&!structure&&!animalKind(e),
     parryWindow:isPlayer?parryWindow:0,counterOpen:!isPlayer&&!!(f?.counter>0),
+    weaponGuard:!isPlayer&&!!(f?.tactic==='guard'&&f.tacticLeft>0&&!f.stagger&&!f.swing),
     enabled:mode==='play'&&(isPlayer?!mounted&&!placement:g?!g.paused: true),
     stamina:isPlayer?player.st:null,armor:isPlayer&&equippedArmor&&count(equippedArmor)?equippedArmor:null,
     shield:isPlayer&&count('shield')>0,guarding:isPlayer&&guarding,dodging:isPlayer&&dodgeTime>0,
@@ -41,7 +42,7 @@ function tickEnemyPosture(f,dt){
   if(!f.postureDelay&&!f.stagger)f.posture=Math.max(0,(f.posture||0)-CombatBalance.posture.regen*dt);
 }
 function staggerEnemy(e,f,duration,openCounter){
-  cancelEnemyMelee(f);f.walking=false;f.stagger=Math.max(f.stagger||0,duration);
+  clearEnemyTactic(f);cancelEnemyMelee(f);f.walking=false;f.stagger=Math.max(f.stagger||0,duration);
   f.recover=Math.max(f.recover||0,duration);
   e.cd=Math.max(e.cd||0,duration);
   if(openCounter)f.counter=CombatBalance.posture.counterWindow;
@@ -74,6 +75,114 @@ function applyPlayerPosture(result){
   queuedMelee=null;attackPending=null;attackAnim=0;dodgeTime=0;parryWindow=0;tapTarget=tapPath=null;
   setGuard(false);characterAnimation.cue(player,'HIT_REACTION',t.playerStagger);
   hitEffects.push({x:player.x,z:player.z,life:.8,kind:'posture',text:'GUARDA QUEBRADA'});
+}
+// C01.06: local tactical policy, using visible wind-up rather than a predicted hit.
+// These fields are transient and are never serialized with the enemy entity.
+function enemyPersonality(e){
+  if(e.id==='boss0')return 'boss';
+  if(e.id.startsWith('crypt'))return 'defensive';
+  if(banditCamp(e)&&e.id.endsWith('-0'))return 'opportunist';
+  return 'aggressive';
+}
+function clearEnemyTactic(f){
+  f.tactic=null;f.tacticLeft=0;f.reactionLeft=0;f.reactionAction=null;
+}
+function tickEnemyTactics(f,dt){
+  f.defenseCD=Math.max(0,(f.defenseCD||0)-dt);
+  f.retreatCD=Math.max(0,(f.retreatCD||0)-dt);
+  f.tacticLeft=Math.max(0,(f.tacticLeft||0)-dt);
+  if(!f.tacticLeft)f.tactic=null;
+}
+function enemyPlayerAttackSlots(){
+  let count=0;
+  for(const e of enemies){
+    const swing=foeMoves.get(e.id)?.swing;
+    if(e.hp>0&&swing&&!swing.spent&&dist(e,player)<8)count++;
+  }
+  return count;
+}
+function tacticalStep(e,f,angle,speed,dt,facePlayer=true){
+  const x=e.x+Math.sin(angle)*speed*dt,z=e.z+Math.cos(angle)*speed*dt;
+  if(Math.abs(x)>=248||Math.abs(z)>=248||height(x,z)<=.35||collides(x,z)||
+    !OutlandNavigation.segment(e,{x,z},collides))return false;
+  const camp=banditCamp(e);
+  if(camp&&dist(camp,{x,z})>25)return false;
+  if(e.id.startsWith('crypt')&&!cryptInside(x,z))return false;
+  if(enemies.some(other=>other!==e&&other.hp>0&&Math.hypot(other.x-x,other.z-z)<.68&&
+    Math.hypot(other.x-x,other.z-z)<dist(e,other)))return false;
+  if(Math.hypot(player.x-x,player.z-z)<.85)return false;
+  e.x=x;e.z=z;e.yaw=facePlayer?Math.atan2(player.x-x,player.z-z):angle;
+  f.walking=true;return true;
+}
+function updateHumanTactics(e,f,d,dt){
+  const tuning=CombatBalance.ai,t=tuning.profiles[enemyPersonality(e)],profile=enemyCombatProfile(e);
+  const heading=Math.atan2(player.x-e.x,player.z-e.z);
+  e.yaw=heading;
+  if(f.tactic==='guard')return true;
+  if(f.tactic==='dodge'||f.tactic==='retreat'){
+    const angle=f.tactic==='dodge'?heading+Math.PI*.75*f.side:heading+Math.PI;
+    const speed=f.tactic==='dodge'?tuning.dodgeSpeed:t.pace;
+    if(!tacticalStep(e,f,angle,speed,dt))clearEnemyTactic(f);
+    return true;
+  }
+  const swing=attackPending,elapsed=swing?swing.duration-attackAnim:0;
+  const visible=swing&&d<=swing.profile.reach+.7&&elapsed<=swing.profile.windup+swing.profile.active&&
+    Math.cos(Math.atan2(e.x-player.x,e.z-player.z)-swing.heading)>.45;
+  if(visible&&f.seenSwing!==swing){
+    f.seenSwing=swing;f.reactionAction=null;f.reactionLeft=0;
+    if(!(f.defenseCD>0)&&!(f.counter>0)){
+      const roll=Math.random(),heavy=swing.profile.kind==='heavy';
+      const dodge=t.dodge*(heavy?1.35:.7),block=profile.weapon==='sword'?t.block:0;
+      f.reactionAction=roll<dodge?'dodge':roll<dodge+block?'guard':null;
+      f.reactionLeft=t.reaction+Math.random()*.10;
+    }
+  }
+  if(f.reactionAction){
+    if(!visible||f.seenSwing!==swing){f.reactionAction=null;}
+    else{
+      f.reactionLeft-=dt;
+      if(f.reactionLeft<=0){
+        f.tactic=f.reactionAction;f.reactionAction=null;f.defenseCD=tuning.defenseCooldown;
+        f.side=Math.random()<.5?-1:1;
+        f.tacticLeft=f.tactic==='guard'?tuning.guardTime:tuning.dodgeTime;
+        if(f.tactic==='dodge')tacticalStep(e,f,heading+Math.PI*.75*f.side,tuning.dodgeSpeed,dt);
+        return true;
+      }
+      // A pending reaction is a commitment to wait, not an instant defense.
+      return true;
+    }
+  }
+  const exposed=attackAnim>0&&combatVisual(player).name==='recovery';
+  const low=e.hp<=(e.id==='boss0'?25:20),strained=(f.posture||0)>=70;
+  if((low||strained)&&!(f.retreatCD>0)&&!(f.counter>0)&&d<2.4&&Math.random()<t.retreat){
+    f.tactic='retreat';f.tacticLeft=tuning.retreatTime;f.retreatCD=tuning.retreatCooldown;
+    return true;
+  }
+  const slots=enemyPlayerAttackSlots();
+  if(d<1.8&&e.cd<=0&&slots<tuning.maxAttackers&&!(f.counter>0)){
+    // Commit immediately into an observable recovery opening; otherwise use
+    // a small bounded decision delay to vary attack starts.
+    if(exposed||playerStagger>0||f.attackWait===0){
+      f.attackWait=null;
+      if(beginEnemyMelee(e,f,profile))return true;
+    }else{
+      f.attackWait=Math.max(0,(f.attackWait??(.12+Math.random()*.30))-dt);
+      return true;
+    }
+  }else f.attackWait=null;
+  if(d>2.0&&slots<tuning.maxAttackers){
+    f.walking=actorStep(e,player,t.pace,dt);return true;
+  }
+  // During cooldown or when another opponent owns the attack slot, circle
+  // instead of entering the same line. Direction changes only on obstruction.
+  if(!f.orbitSide)f.orbitSide=Math.random()<.5?-1:1;
+  const radial=d<1.2?-.45:d>2.5?.45:0;
+  const orbit=heading+Math.PI*.5*f.orbitSide-radial*f.orbitSide;
+  if(!tacticalStep(e,f,orbit,t.pace*.65,dt)){
+    f.orbitSide*=-1;
+    tacticalStep(e,f,heading+Math.PI*.5*f.orbitSide,t.pace*.65,dt);
+  }
+  return true;
 }
 // C01.03: humanoid attacks against the player use the same rig-driven active window.
 function beginEnemyMelee(e,f,profile){

@@ -1,4 +1,4 @@
-> **Branch C01.05:** parry com escudo, postura e contra-ataques sobre C01.04. G / Defender no timing do impacto; Q ou X para aproveitar a abertura. Execute `python3 tools/build.py` antes de jogar. [C01.05](docs/C01.05.md) · [C01.04](docs/C01.04.md) · [C01.03](docs/C01.03.md).
+> **Branch C01.06:** inteligência tática de humanoides, defesa com arma, esquiva física e coordenação de ataques, sobre C01.05. Execute `python3 tools/build.py` antes de jogar. [C01.06](docs/C01.06.md) · [C01.05](docs/C01.05.md) · [C01.04](docs/C01.04.md).
 
 # OUTLAND — G01 Graphics Foundation
 

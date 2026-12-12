@@ -51,8 +51,9 @@ const CombatCore = (() => {
       type:profile.type,angle:contact.angle,distance:contact.distance,reaction:0};
     const blocked=defending&&defender.stamina!==null&&defender.stamina>=shield.cost;
     const guardBroken=defending&&!blocked;
+    const weaponBlocked=!projectile&&attacker.isPlayer&&!!profile.kind&&defender.weaponGuard===true&&frontal;
     const counter=!projectile&&attacker.isPlayer&&!!profile.kind&&defender.counterOpen===true;
-    const raw=profile.damage*(counter?posture.counterFactor:1)*(1-reduction)*(1-resistance)*(blocked?shield.damageFactor:1);
+    const raw=profile.damage*(counter?posture.counterFactor:1)*(1-reduction)*(1-resistance)*(blocked?shield.damageFactor:weaponBlocked?CombatBalance.ai.guardFactor:1);
     if(!Number.isFinite(raw)||raw<0)return miss('damage');
     const damage=Math.min(defender.hp,Math.ceil(raw));
     let postureDamage=0;
@@ -61,9 +62,10 @@ const CombatCore = (() => {
     }else if(!projectile&&attacker.isPlayer&&defender.postureEnabled&&profile.kind){
       postureDamage=(profile.kind==='heavy'?posture.heavy:posture.light)[profile.weapon]??0;
       if(profile.kind==='light'&&profile.step===3)postureDamage+=5;
+      if(weaponBlocked)postureDamage=Math.ceil(postureDamage*posture.blockedFactor);
     }
     return {hit:true,damage,nextHP:defender.hp-damage,killed:damage>=defender.hp,
-      blocked,guardBroken,parried:false,counter,postureDamage,staminaCost:blocked?shield.cost:guardBroken?Math.max(0,defender.stamina??0):0,type:profile.type,
+      blocked,weaponBlocked,guardBroken,parried:false,counter,postureDamage,staminaCost:blocked?shield.cost:guardBroken?Math.max(0,defender.stamina??0):0,type:profile.type,
       angle:contact.angle,distance:contact.distance,reaction:CombatBalance.hit.reaction};
   }
   function canGuard(actor,hasShield) {

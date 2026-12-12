@@ -157,7 +157,7 @@ const characterAnimation = (() => {
     const attacking=isPlayer?attackAnim>0:physicalEnemy||!!(s.attackSeen&&f&&(f.wind>0||f.recover>0));
     if(isPlayer&&!e.grounded)name='JUMP';else if(s.land>0)name='LAND';
     if(s.cue){name=s.cue.name;progress=1-s.cue.left/s.cue.duration;}
-    if(isPlayer&&guarding){name='BLOCK';progress=0;}
+    if(isPlayer&&guarding||!isPlayer&&f?.tactic==='guard'&&f.tacticLeft>0){name='BLOCK';progress=0;}
     if(attacking){name='ATTACK';progress=combatVisual(e).progress;}
     if(s.cue?.name==='HIT_REACTION'&&!(isPlayer&&attacking)&&!physicalEnemy){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
     if(e.hp!==undefined&&e.hp<=0){name='DEAD';progress=1;}
@@ -206,7 +206,7 @@ const characterAnimation = (() => {
       set('RightShoulder',-1.35,0,.12);set('RightElbow',-.15);set('RightHand',1.2);
       set('LeftShoulder',-1.1,-.2,-.2);set('LeftElbow',-1.2*(1-smooth(progress)));set('Chest',0,-.12);
     }
-    if(name==='BLOCK'){set('LeftShoulder',-1.05,.25,-.18);set('LeftElbow',-.45,0,.1);set('LeftHand',.35);set('RightShoulder',-.55);set('RightElbow',-.6);set('Chest',.06,-.14);}
+    if(name==='BLOCK'){if(isPlayer){set('LeftShoulder',-1.05,.25,-.18);set('LeftElbow',-.45,0,.1);set('LeftHand',.35);set('RightShoulder',-.55);set('RightElbow',-.6);set('Chest',.06,-.14);}else{set('RightShoulder',-1.05,-.22,.18);set('RightElbow',-.65);set('RightHand',2.25,0,.25);set('LeftShoulder',-.5,0,-.18);set('LeftElbow',-.7);set('Chest',.08,.12);set('LeftKnee',.18);set('RightKnee',.18);lift=-.035;}}
     if(name==='INTERACT'){set('RightShoulder',-.8);set('RightElbow',-.45);set('Chest',.12);}
     if(name==='HIT_REACTION'){const recoil=Math.sin(progress*Math.PI);set('Spine',-.18*recoil);set('Chest',-.12*recoil,0,(s.cue?.kind==='right'?.2:s.cue?.kind==='left'?-.2:.08)*recoil);set('Head',.12*recoil);}
     if(name==='DEAD'){set('Root',-1.4);lift=.12;}

@@ -47,6 +47,15 @@ const CombatBalance = (() => {
     counterWindow:1.8,counterFactor:1.25,blockedFactor:1.4,
     light:Object.freeze({fist:15,axe:25,sword:20}),
     heavy:Object.freeze({fist:35,axe:58,sword:46})});
+  // Human opponents only: defensive actions have bounded duration and a shared cooldown.
+  const ai=Object.freeze({maxAttackers:2,guardFactor:.55,guardTime:.48,dodgeTime:.30,
+    dodgeSpeed:4.4,defenseCooldown:2.2,retreatTime:.60,retreatCooldown:5,
+    profiles:Object.freeze({
+      aggressive:Object.freeze({reaction:.22,block:.18,dodge:.18,retreat:.20,pace:2.45}),
+      defensive:Object.freeze({reaction:.20,block:.42,dodge:.20,retreat:.30,pace:2.15}),
+      opportunist:Object.freeze({reaction:.18,block:.27,dodge:.32,retreat:.25,pace:2.55}),
+      boss:Object.freeze({reaction:.20,block:.26,dodge:.12,retreat:.12,pace:2.35})
+    })});
   const duration=p=>p.windup+p.active+p.recovery;
-  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration,combo,playerMove,parry,posture});
+  return Object.freeze({weapons,enemies,armor,shield,dodge,hit,duration,combo,playerMove,parry,posture,ai});
 })();
