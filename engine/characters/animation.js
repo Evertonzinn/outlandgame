@@ -56,12 +56,75 @@ const characterAnimation = (() => {
     if(s.name==='DEAD'||(s.cue&&priorities[s.cue.name]>priorities[name]))return;
     s.cue={name,duration,left:duration,kind};
   }
+  // C01.02: one deterministic local pose for both skinning and melee queries.
+  function meleePose(out,profile,progress) {
+    out.fill(0);
+    const set=(name,x=0,y=0,z=0)=>{const k=boneIndex[name]*3;out[k]=x;out[k+1]=y;out[k+2]=z;};
+    const total=CombatBalance.duration(profile),a=profile.windup/total,b=(profile.windup+profile.active)/total;
+    const p=clamp(progress,0,1),wind=p<a?smooth(p/a):1,release=p>b?1-smooth((p-b)/(1-b)):1;
+    const w=wind*release, swing=smooth((p-a)/(b-a)),yaw=mix(1.05,-1.1,swing);
+    const fist=profile.weapon==='fist',axe=profile.weapon==='axe';
+    if(fist){
+      const punch=p<a?.45:mix(.45,1,smooth((p-a)/(b-a)));
+      set('Chest',.06*w,.12*w);
+      set('RightShoulder',-1.45*punch*w,.03*w,.02*w);
+      set('RightElbow',(-.85+.72*punch)*w);
+      set('RightHand',.08*w);
+    }else{
+      set('Pelvis',0,yaw*.13*w);
+      set('Spine',.04*w,0);
+      set('Chest',.04*w,yaw*.22*w);
+      set('RightShoulder',-(axe?1.36:1.25)*w,yaw*.83*w,.035*w);
+      set('RightElbow',-.2*w);
+      set('RightHand',(axe?3.02:2.95)*w);
+    }
+    set('LeftShoulder',-.4*w,0,-.17*w);set('LeftElbow',-.65*w);
+    set('LeftHip',-.08*w);set('RightHip',.1*w);set('LeftKnee',.12*w);set('RightKnee',.08*w);
+  }
+  const meleeScratch={pose:new Float32Array(bones.length*3),world:bones.map(()=>new Float32Array(12)),rotation:new Float32Array(9),lift:0};
+  function worldPoint(actor,heading,scale,p){
+    const c=Math.cos(heading),s=Math.sin(heading);
+    return [actor.x+(p[0]*c+p[2]*s)*scale,actor.y+p[1]*scale,actor.z+(-p[0]*s+p[2]*c)*scale];
+  }
+  function socketPoint(s,index,p,actor,heading,scale=1){
+    const m=s.world[index], [x,y,z]=p;
+    return worldPoint(actor,heading,scale,[m[0]*x+m[1]*y+m[2]*z+m[9],m[3]*x+m[4]*y+m[5]*z+m[10],m[6]*x+m[7]*y+m[8]*z+m[11]]);
+  }
+  function meleeSample(actor,profile,heading,elapsed){
+    meleePose(meleeScratch.pose,profile,elapsed/CombatBalance.duration(profile));matrices(meleeScratch);
+    const point=p=>socketPoint(meleeScratch,sockets.rightHand,p,actor,heading);
+    const hand=point([0,0,0]);
+    // Coordinates match the G02 weapon mesh: sword blade, axe cutting edge, bare hand.
+    if(profile.weapon==='sword')return {hand,a:point([0,.14,0]),b:point([0,.92,0]),radius:.055};
+    if(profile.weapon==='axe')return {hand,a:point([.10,.32,0]),b:point([.24,.45,0]),radius:.105};
+    return {hand,a:hand,b:point([0,-.08,0]),radius:.12};
+  }
+  function hurtboxes(actor){
+    const e=actor.entity,kind=animalKind(e),heading=actor.heading;
+    if(kind){
+      const deer=kind==='deer',boar=kind==='boar',h=deer?1.03:boar?.64:.78,l=deer?.64:boar?.59:.63,w=deer?.21:boar?.32:.23;
+      const p=v=>worldPoint(actor,heading,1,v),capsule=(a,b,r,part)=>({a:p(a),b:p(b),radius:r,part});
+      return [capsule([0,h,-l*.65],[0,h,l*.65],w,'body'),
+        capsule([0,h,.37],[0,h+(deer?.43:boar?.05:.19),l+.32],.17,'head')];
+    }
+    const boss=!e.role&&e!==player&&(e.id==='boss0'||e.id?.startsWith('crypt'));
+    const scale=boss?1.35:e!==player&&!e.role?1.08:1,s=state(e);
+    const p=(name,offset=[0,0,0])=>socketPoint(s,boneIndex[name],offset,actor,heading,scale);
+    const capsule=(a,b,r,part)=>({a:p(a),b:p(b),radius:r*scale,part});
+    const result=[capsule('Pelvis','Chest',.24,'torso'),
+      {a:p('Head'),b:p('Head',[0,.16,0]),radius:.15*scale,part:'head'}];
+    for(const side of ['Left','Right']){
+      result.push(capsule(side+'Shoulder',side+'Elbow',.10,'arm'),capsule(side+'Elbow',side+'Hand',.09,'arm'),
+        capsule(side+'Hip',side+'Knee',.115,'leg'),capsule(side+'Knee',side+'Foot',.095,'leg'));
+    }
+    return result;
+  }
   function animate(e,s,dt) {
     const isPlayer=e===player, yawNow=e.heading??e.yaw??0;
     s.seen=time;s.elapsed+=dt;
     const distanceToPlayer=isPlayer?0:dist(e,player);
     const hz=distanceToPlayer>28?6:distanceToPlayer>16?15:touch?30:60;
-    if(s.elapsed<1/hz&&!(e.hp<=0))return;
+    if(s.elapsed<1/hz&&!(e.hp<=0)&&!(isPlayer&&attackAnim>0))return;
     dt=s.elapsed;s.elapsed=0;
     const dx=e.x-s.x,dz=e.z-s.z,distance=Math.hypot(dx,dz);
     const travel=distance<Math.max(2,dt*16)?distance:0, blend=1-Math.exp(-dt*12);
@@ -85,7 +148,7 @@ const characterAnimation = (() => {
     if(s.cue){name=s.cue.name;progress=1-s.cue.left/s.cue.duration;}
     if(isPlayer&&guarding){name='BLOCK';progress=0;}
     if(attacking){name='ATTACK';progress=combatVisual(e).progress;}
-    if(s.cue?.name==='HIT_REACTION'){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
+    if(s.cue?.name==='HIT_REACTION'&&!(isPlayer&&attacking)){name='HIT_REACTION';progress=1-s.cue.left/s.cue.duration;}
     if(e.hp!==undefined&&e.hp<=0){name='DEAD';progress=1;}
     if(name!==s.name){event(s,'exit');s.name=name;s.age=0;s.phase='';s.progress=progress;event(s,'enter');}
     s.progress=progress;
@@ -134,9 +197,11 @@ const characterAnimation = (() => {
     }
     if(name==='BLOCK'){set('LeftShoulder',-1.05,.25,-.18);set('LeftElbow',-.45,0,.1);set('LeftHand',.35);set('RightShoulder',-.55);set('RightElbow',-.6);set('Chest',.06,-.14);}
     if(name==='INTERACT'){set('RightShoulder',-.8);set('RightElbow',-.45);set('Chest',.12);}
-    if(name==='HIT_REACTION'){const recoil=Math.sin(progress*Math.PI);set('Spine',-.18*recoil);set('Chest',-.12*recoil,0,.08*recoil);set('Head',.12*recoil);}
+    if(name==='HIT_REACTION'){const recoil=Math.sin(progress*Math.PI);set('Spine',-.18*recoil);set('Chest',-.12*recoil,0,(s.cue?.kind==='right'?.2:s.cue?.kind==='left'?-.2:.08)*recoil);set('Head',.12*recoil);}
     if(name==='DEAD'){set('Root',-1.4);lift=.12;}
-    const weight=name==='DEAD'?1:1-Math.exp(-dt*(name==='ATTACK'?24:14));
+    const physicalMelee=isPlayer&&attacking&&name==='ATTACK';
+    if(physicalMelee){meleePose(a,playerAttackProfile,progress);lift=0;}
+    const weight=name==='DEAD'||physicalMelee?1:1-Math.exp(-dt*(name==='ATTACK'?24:14));
     for(let i=0;i<a.length;i++)s.pose[i]=mix(s.pose[i],a[i],weight);
     s.lift=mix(s.lift,lift,weight);matrices(s);s.revision++;
   }
@@ -234,5 +299,5 @@ const characterAnimation = (() => {
   function dispose(s){for(const p of s.parts.values())gl.deleteBuffer(p.b);s.parts.clear();}
   function reset(){for(const s of actors.values())dispose(s);actors.clear();time=sweep=0;}
   function snapshot(){const s=actors.get(player);return s?{state:s.name,progress:s.progress,phase:s.phase,speed:s.speed,events:s.events.map(e=>({...e}))}:null;}
-  return {update,render,cue,reset,sockets,priorities,snapshot};
+  return {update,render,cue,reset,sockets,priorities,snapshot,meleeSample,hurtboxes};
 })();

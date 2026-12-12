@@ -1,4 +1,4 @@
-> **Branch C01.01:** núcleo de combate sobre G02/S08. Execute `python3 tools/build.py` localmente antes de abrir o jogo; `index.html` ainda contém a distribuição anterior. Sem testes/builds nesta entrega. [Escopo, homologação e rollback](docs/C01.md).
+> **Branch C01.02:** colisão física amostrada dos golpes corpo a corpo do jogador, sobre C01.01/G02/S08. Execute `python3 tools/build.py` localmente antes de abrir o jogo. Sem testes/builds nesta entrega. [Escopo e homologação C01.02](docs/C01.02.md) · [C01.01](docs/C01.md).
 
 # OUTLAND — G01 Graphics Foundation
 
