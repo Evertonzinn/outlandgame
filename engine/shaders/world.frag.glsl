@@ -34,6 +34,7 @@ vec3 filmic(vec3 x){x=max(x,vec3(0.));return clamp((x*(2.51*x+.03))/(x*(2.43*x+.
 
 /* @include:engine/materials/brdf.glsl */
 /* @include:engine/materials/terrain.glsl */
+/* @include:engine/materials/architecture.glsl */
 /* @include:engine/materials/atmosphere.glsl */
 /* @include:engine/materials/water.glsl */
 vec4 finishSurface(vec3 color,vec3 eyeDir){float f=atmosphericFog();color=filmic(color*uExposure);float highlight=smoothstep(.58,1.,max(color.r,max(color.g,color.b)));color=mix(color,vec3(lum(color)),highlight*.09);vec3 fogLinear=pow(max(uFog,vec3(0.)),vec3(2.2));color=mix(color,fogLinear,f);color+=atmosphericScattering(eyeDir,f);return vec4(pow(clamp(color,vec3(0.),vec3(1.)),vec3(1./2.2)),1.);}
@@ -41,6 +42,7 @@ void main(){if(uFire>.5){gl_FragColor=vec4(vColor,1.);return;}vec4 leaf=vec4(1.)
 if(uFoliage>.5){base=leaf.rgb*vColor; n=normalize(mix(n,vec3(0.,1.,0.),vUV.x<.5?.45:.58));naturalRough=.93;wetResponse=.24;}
 else if(vMaterial>5.5&&vMaterial<6.5){n=normalize(mix(n,vec3(0.,1.,0.),.76));naturalRough=.96;wetResponse=.30;}
 else if(uUseTexture>.5){if(uUseTexture<1.5)base*=pow(texture2D(uTexture,vUV).rgb,vec3(2.2));}
+else if(vMaterial>6.5&&vMaterial<10.5){architectureMaterial(base,n,naturalRough,wetResponse);}
 else if(vMaterial>4.5&&vMaterial<5.5){naturalRockMaterial(base,n,naturalRough,wetResponse);}
 else if(uTerrain>.5&&uWater<.5){terrainMaterial(base,n,naturalRough,wetResponse);}
 else if(vMaterial>.5){
@@ -69,7 +71,7 @@ if(naturalRough>=0.){
  rough=mix(naturalRough,max(.40,naturalRough*.57),wet);
  base*=mix(1.,.73,wet);
 }else rough=mix(rough,rough*.48,uStorm*.7);
-float metallic=vMaterial>4.5?0.:vMaterial>3.5?.58:uMetallic;
+float metallic=vMaterial>9.5&&vMaterial<10.5?.46:vMaterial>4.5?0.:vMaterial>3.5?.58:uMetallic;
 // GGX already provides the cosine term; do not add a second diffuse lobe.
 float vis=uSunEnergy>.015?visibility(geometricNormal):1.;
 vec3 direct=directBRDF(base,n,eyeDir,uSun,rough,metallic);

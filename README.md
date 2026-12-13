@@ -1,4 +1,4 @@
-> **Branch G03.06:** água com profundidade óptica, reflexos de céu, correnteza e espuma sobre G03.05. Execute `python3 tools/build.py` antes de jogar. [G03.06](docs/G03.06.md) · [G03.05](docs/G03.05.md) · [G03.04.1](docs/G03.04.1.md).
+> **Branch G03.07:** arquitetura modular detalhada, materiais explícitos e telhados sobre G03.06 consolidada. Execute `python3 tools/build.py` antes de jogar. [G03.07](docs/G03.07.md) · [G03.06](docs/G03.06.md).
 
 # OUTLAND — G01 Graphics Foundation
 
