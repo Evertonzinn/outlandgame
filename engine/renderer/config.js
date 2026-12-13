@@ -41,3 +41,12 @@ const environmentFXPresets=Object.freeze({
  high:Object.freeze({limit:128,emitters:5,rain:135,ambient:1}),
  ultra:Object.freeze({limit:192,emitters:6,rain:190,ambient:1.25})
 });
+
+// G03.10: streaming work budgets and LOD hysteresis; world distances unchanged.
+const streamingProfiles=Object.freeze({
+ potato:Object.freeze({near:0,far:0,workMs:2,decorShadow:0}),
+ mobile:Object.freeze({near:0,far:0,workMs:3,decorShadow:0}),
+ medium:Object.freeze({near:42,far:56,workMs:3,decorShadow:0}),
+ high:Object.freeze({near:50,far:66,workMs:4,decorShadow:24}),
+ ultra:Object.freeze({near:56,far:72,workMs:5,decorShadow:32})
+});

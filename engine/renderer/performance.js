@@ -7,6 +7,34 @@ function meter(gl){let buffers=new Map(),bound=null,stats={drawCalls:0,triangles
  gl.drawArrays=(mode,first,count)=>{stats.drawCalls++;if(mode===gl.TRIANGLES)stats.triangles+=count/3;return draw(mode,first,count)};gl.bindBuffer=(target,b)=>{if(target===gl.ARRAY_BUFFER)bound=b;return bind(target,b)};gl.bufferData=(target,value,usage)=>{if(target===gl.ARRAY_BUFFER&&bound){stats.bufferBytes-=buffers.get(bound)||0;let bytes=typeof value==='number'?value:value.byteLength;buffers.set(bound,bytes);stats.bufferBytes+=bytes}return data(target,value,usage)};gl.deleteBuffer=b=>{stats.bufferBytes-=buffers.get(b)||0;buffers.delete(b);return del(b)};
  return {stats,begin(){stats.drawCalls=stats.triangles=0},sample(ms){stats.frameMs=stats.frameMs?stats.frameMs*.95+ms*.05:ms;stats.fps=1000/stats.frameMs}};
 }
+// Bounded frame-time ring. A time-based controller avoids frame-rate-dependent
+// adjustments and ignores long suspension gaps. Resolution only, no gameplay changes.
+function frameGovernor(){
+ const ring=new Float32Array(180);let count=0,cursor=0,elapsed=0,stable=0,cooldown=0;
+ let metrics={p50:0,p95:0,samples:0};
+ function reset(){count=cursor=elapsed=stable=cooldown=0;metrics={p50:0,p95:0,samples:0};}
+ function sample(ms,target,scale){
+   if(!Number.isFinite(ms)||ms<=0||ms>250){reset();return scale;}
+   ring[cursor]=ms;cursor=(cursor+1)%ring.length;count=Math.min(count+1,ring.length);
+   elapsed+=ms;cooldown=Math.max(0,cooldown-ms);
+   if(elapsed<1200||count<20)return scale;
+   const interval=elapsed;elapsed=0;
+   const values=Array.from(ring.subarray(0,count)).sort((a,b)=>a-b);
+   const percentile=p=>values[Math.min(count-1,Math.ceil(count*p)-1)];
+   metrics={p50:percentile(.5),p95:percentile(.95),samples:count};
+   if(cooldown>0)return scale;
+   const goal=1000/target;
+   if(metrics.p50>goal*1.13&&metrics.p95>goal*1.20){
+     stable=0;cooldown=2200;return Math.max(.6,Math.round((scale-.06)*100)/100);
+   }
+   if(metrics.p50<=goal*1.04&&metrics.p95<=goal*1.12){
+     stable+=interval;
+     if(stable>=3600&&scale<1){stable=0;cooldown=3000;return Math.min(1,Math.round((scale+.03)*100)/100);}
+   }else stable=0;
+   return scale;
+ }
+ return {sample,reset,stats:()=>({...metrics})};
+}
 /* @include:engine/renderer/instancing.js */
-root.OutlandPerformance={presets,settings:graphicsSettings,visible,frustum,meter,instancing,sceneLighting,sceneAtmosphere,environmentFXPresets};if(typeof module!=='undefined')module.exports=root.OutlandPerformance;
+root.OutlandPerformance={presets,settings:graphicsSettings,visible,frustum,meter,instancing,sceneLighting,sceneAtmosphere,environmentFXPresets,streamingProfiles,frameGovernor};if(typeof module!=='undefined')module.exports=root.OutlandPerformance;
 })(globalThis);

@@ -1,4 +1,4 @@
-> **Branch G03.09:** partículas ambientais em lote, fumaça, brasas, folhas, poeira, respingos, vaga-lumes e chuva sobre G03.08. Execute `python3 tools/build.py` antes de jogar. [G03.09](docs/G03.09.md) · [G03.08](docs/G03.08.md).
+> **Branch G03.10:** otimização de streaming, LOD, buffers e tempo de quadro; ciclo gráfico G03 completo para homologação. Execute `python3 tools/build.py` antes de jogar. [G03.10](docs/G03.10.md) · [G03.09](docs/G03.09.md).
 
 # OUTLAND — G01 Graphics Foundation
 
