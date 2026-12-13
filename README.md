@@ -1,4 +1,4 @@
-> **W01.01 — KINGDOMS:** fundação de mundo 1.024 × 1.024 m, streaming de metadados e compatibilidade de saves legados. [W01.01](docs/W01.01.md). Execute `python3 tools/build.py` antes de jogar.
+> **W01.02 — KINGDOMS:** cinco biomas externos, mistura contínua de paletas, distribuição de recursos e vegetação. [W01.02](docs/W01.02.md) · [W01.01](docs/W01.01.md). Execute `python3 tools/build.py` antes de jogar.
 
 # OUTLAND — G01 Graphics Foundation
 

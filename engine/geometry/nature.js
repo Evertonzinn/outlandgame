@@ -22,7 +22,7 @@ function tree(m,e,lod=0){
    return;
  }
  const regional=clamp((x+100)/200,0,1),green=pine?[.88,.99,.94]:[.94+regional*.08,1.04,1.02-regional*.13];
- const tint=f=>green.map(v=>v*f);
+ const regionalGreen=WorldBiomes.treeTint(x,z,green),tint=f=>regionalGreen.map(v=>v*f);
  if(!pine){
    const wide=variant>.48,clusters=lod?7:12;
    for(let j=0;j<clusters;j++){
