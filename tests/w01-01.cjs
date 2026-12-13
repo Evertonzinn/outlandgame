@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../engine/world/expansion.js'),'utf8');
+const W=vm.runInNewContext(src+'\nWorldExpansion');
+assert.equal(W.size,1024);assert.equal(W.limit,506);
+assert.equal(W.cells(0,0,512).length,1024);
+assert.equal(W.cells(0,0,32).length,9);
+assert.equal(W.validChunk(-16,15),true);assert.equal(W.validChunk(16,0),false);
+assert.equal(W.legacyChunk(-8,7),true);assert.equal(W.legacyChunk(8,0),false);
+for(let x=-256;x<=256;x+=8)for(let z=-256;z<=256;z+=8)assert.equal(W.outerHeight(x,z,23.4),23.4);
+assert.ok(Math.abs(W.outerHeight(256.001,0,23.4)-23.4)<.001);
+for(let x=-512;x<=512;x+=8)for(let z=-512;z<=512;z+=8)assert.ok(Number.isFinite(W.outerHeight(x,z,23.4)));
+console.log('PASS W01.01 dimensions, boundaries, legacy heights and transition');

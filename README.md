@@ -1,4 +1,4 @@
-> **Branch G03.10:** otimização de streaming, LOD, buffers e tempo de quadro; ciclo gráfico G03 completo para homologação. Execute `python3 tools/build.py` antes de jogar. [G03.10](docs/G03.10.md) · [G03.09](docs/G03.09.md).
+> **W01.01 — KINGDOMS:** fundação de mundo 1.024 × 1.024 m, streaming de metadados e compatibilidade de saves legados. [W01.01](docs/W01.01.md). Execute `python3 tools/build.py` antes de jogar.
 
 # OUTLAND — G01 Graphics Foundation
 
