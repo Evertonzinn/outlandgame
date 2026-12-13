@@ -93,7 +93,8 @@ if(uWater<.5&&vDist<26.){
  float contact=0.;
  bool groundSurface=uTerrain>.5;
  bool lowVegetation=vMaterial>5.5&&vMaterial<6.5;
- bool floorSurface=uFoliage<.5&&uVegetation<.5&&vMaterial<.5&&geometricNormal.y>.65;
+ bool architectureFloor=vMaterial>6.5&&vMaterial<8.5;
+ bool floorSurface=uFoliage<.5&&geometricNormal.y>.65&&(architectureFloor||uVegetation<.5&&vMaterial<.5);
  if(groundSurface||lowVegetation||floorSurface){
    float vertical=1.-smoothstep(.14,groundSurface||lowVegetation?.65:.28,abs(vWorld.y-uContactHeight));
    contact=softContact(uContact.xz,uContact.y,uContact.w)*vertical;

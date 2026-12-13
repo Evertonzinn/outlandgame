@@ -38,7 +38,7 @@ function architecturalPart(m,e,part,lod,stone,door=false){
    const cols=Math.max(1,Math.ceil(w/(lod?.50:.24))),cw=w/cols;
    for(let i=0;i<cols;i++){
      const u=-w/2+(i+.5)*cw,tint=shade(color,.83+.22*Math.sin(i*7.1+e.x*.13+e.z*.11)**2);
-     for(const side of [-1,1])block(u,.008,side*(d/2-skin/2),cw-.012,h-.016,skin,tint);
+     for(const side of [-1,1])block(u,.008,side*(d/2-skin/2-(door&&!lod?Math.min(.006,skin*.25):0)),cw-.012,h-.016,skin,tint);
    }
    if(!lod&&door){
      // Iron straps and a latch stay within the original leaf envelope.
