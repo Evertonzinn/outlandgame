@@ -1,13 +1,7 @@
 // G03.06: analytic water shading with depth-dependent absorption.
 // Sky reflection and visible bed are approximations, not a scene-color capture.
 vec3 waterSky(vec3 ray){
- float h=clamp(ray.y,0.,1.);
- float day=smoothstep(.15,.86,uLight);
- vec3 zenith=mix(vec3(.018,.035,.085),vec3(.115,.31,.55),day);
- zenith=mix(zenith,mix(vec3(.045,.067,.11),vec3(.30,.36,.43),day),uStorm*.78);
- vec3 sky=mix(uFog,zenith,pow(clamp(h*1.7,0.,1.),.65));
- float sun=max(0.,dot(ray,uSun));
- sky+=vec3(1.,.77,.49)*uSunEnergy*pow(sun,22.)*.13;
+ vec3 sky=celestialPalette(ray,uFog,uLight,uStorm,uCelestialSun,uSunEnergy);
  return pow(clamp(sky,vec3(0.),vec3(1.)),vec3(2.2));
 }
 vec3 waterColor(vec3 eye){

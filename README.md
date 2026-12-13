@@ -1,4 +1,4 @@
-> **Branch G03.07:** arquitetura modular detalhada, materiais explícitos e telhados sobre G03.06 consolidada. Execute `python3 tools/build.py` antes de jogar. [G03.07](docs/G03.07.md) · [G03.06](docs/G03.06.md).
+> **Branch G03.08:** céu, nuvens climáticas, corpos celestes e paleta atmosférica compartilhada com a água sobre G03.07. Execute `python3 tools/build.py` antes de jogar. [G03.08](docs/G03.08.md) · [G03.07](docs/G03.07.md) · [G03.06](docs/G03.06.md).
 
 # OUTLAND — G01 Graphics Foundation
 
