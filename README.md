@@ -1,4 +1,4 @@
-> **Branch G03.08:** céu, nuvens climáticas, corpos celestes e paleta atmosférica compartilhada com a água sobre G03.07. Execute `python3 tools/build.py` antes de jogar. [G03.08](docs/G03.08.md) · [G03.07](docs/G03.07.md) · [G03.06](docs/G03.06.md).
+> **Branch G03.09:** partículas ambientais em lote, fumaça, brasas, folhas, poeira, respingos, vaga-lumes e chuva sobre G03.08. Execute `python3 tools/build.py` antes de jogar. [G03.09](docs/G03.09.md) · [G03.08](docs/G03.08.md).
 
 # OUTLAND — G01 Graphics Foundation
 

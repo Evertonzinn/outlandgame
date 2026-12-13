@@ -32,3 +32,12 @@ function sceneAtmosphere(lighting,quality,interior=false){
  const shafts=interior?0:quality==='ultra'?.25:quality==='high'?.18:0;
  return {mist,shafts:shafts*(.45+.55*dawn)*(1-storm*.72),heightFalloff:.115,interior:interior?1:0};
 }
+
+// G03.09: global particle budgets, not per emitter. Legacy low aliases mobile.
+const environmentFXPresets=Object.freeze({
+ potato:Object.freeze({limit:24,emitters:2,rain:30,ambient:.35}),
+ mobile:Object.freeze({limit:48,emitters:3,rain:55,ambient:.55}),
+ medium:Object.freeze({limit:80,emitters:4,rain:90,ambient:.8}),
+ high:Object.freeze({limit:128,emitters:5,rain:135,ambient:1}),
+ ultra:Object.freeze({limit:192,emitters:6,rain:190,ambient:1.25})
+});
