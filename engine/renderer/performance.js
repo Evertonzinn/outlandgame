@@ -11,10 +11,12 @@ function meter(gl){let buffers=new Map(),bound=null,stats={drawCalls:0,triangles
 // adjustments and ignores long suspension gaps. Resolution only, no gameplay changes.
 function frameGovernor(){
  const ring=new Float32Array(180);let count=0,cursor=0,elapsed=0,stable=0,cooldown=0;
- let metrics={p50:0,p95:0,samples:0};
- function reset(){count=cursor=elapsed=stable=cooldown=0;metrics={p50:0,p95:0,samples:0};}
+ let longFrames=0,metrics={p50:0,p95:0,samples:0};
+ function reset(){count=cursor=elapsed=stable=cooldown=longFrames=0;metrics={p50:0,p95:0,samples:0};}
+ function changedScale(){count=cursor=elapsed=stable=0;metrics={p50:0,p95:0,samples:0};}
  function sample(ms,target,scale){
-   if(!Number.isFinite(ms)||ms<=0||ms>250){reset();return scale;}
+   if(!Number.isFinite(ms)||ms<=0)return scale;
+   if(ms>250){longFrames++;stable=0;return scale;}
    ring[cursor]=ms;cursor=(cursor+1)%ring.length;count=Math.min(count+1,ring.length);
    elapsed+=ms;cooldown=Math.max(0,cooldown-ms);
    if(elapsed<1200||count<20)return scale;
@@ -33,7 +35,7 @@ function frameGovernor(){
    }else stable=0;
    return scale;
  }
- return {sample,reset,stats:()=>({...metrics})};
+ return {sample,reset,changedScale,stats:()=>({...metrics,longFrames})};
 }
 /* @include:engine/renderer/instancing.js */
 root.OutlandPerformance={presets,settings:graphicsSettings,visible,frustum,meter,instancing,sceneLighting,sceneAtmosphere,environmentFXPresets,streamingProfiles,frameGovernor};if(typeof module!=='undefined')module.exports=root.OutlandPerformance;
